@@ -1,0 +1,119 @@
+import { chromium } from "playwright";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const browser = await chromium.launch();
+
+async function report(page, label) {
+  await page.waitForTimeout(600);
+  const data = await page.evaluate(() => ({
+    scrollY: Math.round(window.scrollY),
+    bodyOverflow: document.body.style.overflow,
+    active: document.activeElement?.textContent?.trim().slice(0, 40) ?? null,
+    menuOpen: Boolean(document.getElementById("site-menu")),
+    pinSpacer: Boolean(document.querySelector(".pin-spacer")),
+  }));
+  console.log(label, data);
+}
+
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: "nextjs-portal { display:none !important; }" });
+
+  const trigger = page.getByRole("button", { name: /menu/i });
+  await trigger.click();
+  await page.waitForTimeout(300);
+  await report(page, "MENU OPEN");
+
+  const insideDialog = await page.evaluate(() => {
+    const dialog = document.getElementById("site-menu");
+    return dialog?.contains(document.activeElement) ?? false;
+  });
+  console.log("FOCUS IN DIALOG", insideDialog);
+
+  for (let i = 0; i < 9; i++) await page.keyboard.press("Tab");
+  const trapped = await page.evaluate(() => {
+    const dialog = document.getElementById("site-menu");
+    return dialog?.contains(document.activeElement) ?? false;
+  });
+  console.log("FOCUS TRAPPED AFTER 9 TABS", trapped);
+
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(350);
+  await report(page, "MENU CLOSED VIA ESC");
+  const focusOnTrigger = await page.evaluate(
+    () => document.activeElement?.id === "menu-trigger",
+  );
+  console.log("FOCUS RETURNED TO TRIGGER", focusOnTrigger);
+
+  await trigger.click();
+  await page.waitForTimeout(300);
+  await page.getByRole("link", { name: /Artists/ }).click();
+  await page.waitForTimeout(1600);
+  const artistsTop = await page.evaluate(() => {
+    const el = document.getElementById("artists");
+    return el ? Math.round(el.getBoundingClientRect().top) : null;
+  });
+  console.log("AFTER ARTISTS LINK", { artistsTop });
+  await report(page, "AFTER ARTISTS LINK STATE");
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
+  await page
+    .getByRole("link", { name: /^Tickets$/ })
+    .first()
+    .click();
+  await page.waitForTimeout(1600);
+  const ticketsTop = await page.evaluate(() => {
+    const el = document.getElementById("tickets");
+    return el ? Math.round(el.getBoundingClientRect().top) : null;
+  });
+  console.log("AFTER TICKETS LINK", { ticketsTop });
+  await page.close();
+
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await desktop.goto(BASE, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await desktop.getByRole("link", { name: /Explore events/i }).click();
+  await desktop.waitForTimeout(1800);
+  const eventsTop = await desktop.evaluate(() => {
+    const el = document.getElementById("events");
+    return el ? Math.round(el.getBoundingClientRect().top) : null;
+  });
+  const eventsScroll = await desktop.evaluate(() => Math.round(window.scrollY));
+  console.log("EXPLORE EVENTS", { eventsTop, eventsScroll });
+
+  await desktop.evaluate(() => window.scrollTo({ top: 850, behavior: "instant" }));
+  await desktop.waitForTimeout(1000);
+  const logoState = await desktop.evaluate(() => {
+    const mark = document.querySelector("#logo-mark").getBoundingClientRect();
+    const stage = document.querySelector("[data-logo-stage]").getBoundingClientRect();
+    return {
+      mark: { x: Math.round(mark.x), y: Math.round(mark.y), w: Math.round(mark.width) },
+      stage: { x: Math.round(stage.x), y: Math.round(stage.y) },
+      wordOpacity: getComputedStyle(document.querySelector("#logo-wordmark")).opacity,
+    };
+  });
+  console.log("LOGO END STATE", logoState);
+  await desktop.close();
+
+  const reduced = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  await reduced.goto(BASE, { waitUntil: "networkidle" });
+  await reduced.waitForTimeout(500);
+  const reducedState = await reduced.evaluate(() => {
+    const fallback = document.querySelector(".reduce-motion-mark");
+    return {
+      fallbackDisplay: fallback ? getComputedStyle(fallback).display : null,
+      pin: Boolean(document.querySelector(".pin-spacer")),
+      h1Visible: Boolean(document.querySelector("h1")?.getBoundingClientRect().height),
+    };
+  });
+  console.log("REDUCED MOTION", reducedState);
+  await reduced.close();
+} finally {
+  await browser.close();
+}

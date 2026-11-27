@@ -1,26 +1,508 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------
+   OFFGRID NATION — design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  --color-void: #050505;
+  --color-ink: #0a0a0c;
+  --color-bone: #f3f0f5;
+  --color-ash: #89858f;
+  --color-violet: #8b3dff;
+  --color-violet-light: #b47cff;
+  --color-violet-deep: #5c19d1;
+  --color-line: rgb(243 240 245 / 0.1);
+  --color-line-strong: rgb(243 240 245 / 0.2);
+  --color-violet-glow: rgb(139 61 255 / 0.15);
+
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.5;
+  --text-hero: clamp(1.85rem, 5.2vw, 4.65rem);
+  --text-hero--line-height: 0.96;
+  --text-section: clamp(2.2rem, 5.4vw, 4.9rem);
+  --text-section--line-height: 0.94;
+  --text-feature: clamp(1.65rem, 3vw, 2.6rem);
+  --text-feature--line-height: 1.05;
+  --text-genre: clamp(1.5rem, 7.4vw, 5rem);
+  --text-genre--line-height: 0.95;
+  --text-giant: clamp(3.4rem, 12.5vw, 11rem);
+  --text-giant--line-height: 0.84;
+  --text-body: clamp(0.95rem, 1vw, 1.0625rem);
+  --text-body--line-height: 1.7;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page-x: clamp(1.25rem, 4vw, 3.5rem);
+    --nav-h: 4.25rem;
+    --logo-mark-h: 2.25rem;
+    --logo-word-h: 2.25rem;
+    color-scheme: dark;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --nav-h: 5.25rem;
+      --logo-mark-h: 2.5rem;
+      --logo-word-h: 2.5rem;
+    }
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: var(--color-void);
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--nav-h);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-violet);
+    color: var(--color-bone);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px rgb(139 61 255 / 0.25);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Reusable primitives
+   ------------------------------------------------------------------ */
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: var(--page-x);
+  }
+
+  .shell-narrow {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: var(--page-x);
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.5;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-ash);
+  }
+
+  .section-label::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--color-line);
+  }
+
+  .section-label__slash {
+    color: var(--color-violet-light);
+  }
+
+  .nav-brand {
+    display: flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .nav-brand {
+      width: 11rem;
+    }
+  }
+
+  .logo-stage {
+    position: fixed;
+    top: calc((var(--nav-h) - var(--logo-word-h)) / 2);
+    left: var(--page-x);
+    z-index: 60;
+    display: flex;
+    height: var(--logo-word-h);
+    align-items: center;
+    gap: 0.7rem;
+    pointer-events: none;
+    transform-origin: center;
+  }
+
+  .logo-stage__mark {
+    height: var(--logo-mark-h);
+    width: auto;
+    max-width: none;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .logo-stage__word {
+    height: var(--logo-word-h);
+    width: auto;
+    max-width: none;
+  }
+
+  @media (max-width: 639px) {
+    .logo-stage__word {
+      display: none;
+    }
+  }
+
+  .text-glow {
+    text-shadow: 0 0 60px rgb(139 61 255 / 0.28);
+  }
+
+  .section-pad {
+    padding-block: clamp(5.5rem, 11vw, 10rem);
+  }
+
+  .display-tight {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.84;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Atmosphere
+   ------------------------------------------------------------------ */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("/brand/grain.webp");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(ellipse 42% 38% at 50% 38%, rgb(139 61 255 / 0.13), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 48%, rgb(92 25 209 / 0.07), transparent 72%);
+}
+
+.violet-veil {
+  background: radial-gradient(
+    ellipse 55% 60% at 50% 50%,
+    var(--color-violet-glow),
+    transparent 72%
+  );
+}
+
+.cta-glow {
+  background: radial-gradient(
+    ellipse 42% 52% at 50% 54%,
+    rgb(139 61 255 / 0.14),
+    transparent 72%
+  );
+}
+
+.poster-bloom {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 62%,
+    color-mix(in srgb, var(--color-violet) 20%, transparent),
+    transparent 72%
+  );
+}
+
+.plate-bloom {
+  background: radial-gradient(
+    ellipse 65% 60% at 28% 78%,
+    color-mix(in srgb, var(--color-violet) 22%, transparent),
+    transparent 70%
+  );
+}
+
+/* Hero crest slot — the fixed brand mark lands here */
+.hero-crest {
+  position: relative;
+  width: clamp(8.75rem, 20vh, 11rem);
+  aspect-ratio: 688 / 577;
+}
+
+@media (min-width: 768px) {
+  .hero-crest {
+    width: clamp(14rem, 31vh, 19.5rem);
+  }
+}
+
+.hero-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190%;
+  height: 190%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.reduce-motion-mark {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reduce-motion-mark {
+    display: block;
+  }
+}
+
+/* Intro motion, pure CSS so there is no flash of hidden content */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The headline is painted immediately (it is the LCP) and only moves. */
+@keyframes hero-shift {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-intro] {
+    animation: hero-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-hero-intro="2"] {
+    animation-name: hero-shift;
+  }
+
+  [data-hero-intro="1"] {
+    animation-delay: 60ms;
+  }
+
+  [data-hero-intro="2"] {
+    animation-delay: 120ms;
+  }
+
+  [data-hero-intro="3"] {
+    animation-delay: 180ms;
+  }
+
+  [data-hero-intro="4"] {
+    animation-delay: 240ms;
+  }
+}
+/* Genre rows — hover/focus atmosphere */
+.genre-row {
+  position: relative;
+  isolation: isolate;
+  transition: color 300ms ease;
+}
+
+.genre-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(
+    58% 130% at 12% 50%,
+    rgb(139 61 255 / 0.12),
+    transparent 70%
+  );
+  transition: opacity 320ms ease;
+}
+
+.genre-row:hover::before,
+.genre-row:focus-within::before {
+  opacity: 1;
+}
+
+.genre-row:hover .genre-name,
+.genre-row:focus-within .genre-name {
+  color: var(--color-bone);
+  transform: translateX(0.35rem);
+}
+
+.genre-row:hover .genre-index,
+.genre-row:focus-within .genre-index {
+  color: var(--color-violet-light);
+}
+
+.genre-name {
+  color: var(--color-ash);
+  transition:
+    color 300ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Decorative roster watermark (the meaning is provided in adjacent copy) */
+.roster-watermark::before {
+  content: "TBA";
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(5rem, 19vw, 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  color: rgb(243 240 245 / 0.09);
+}
+
+/* The logo's orbit is already part of the mark; the extra chart is motion-only */
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit {
+    display: none;
+  }
+}
+
+/* Media plates */
+.plate {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  isolation: isolate;
+}
+
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image:
+    linear-gradient(to right, rgb(243 240 245 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(243 240 245 / 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.14;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent 78%);
+  pointer-events: none;
+}
+
+.poster-barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-bone) 0 1px,
+    transparent 1px 3px,
+    var(--color-bone) 3px 5px,
+    transparent 5px 8px
+  );
+}
+
+/* Keyboard-only skip link */
+.skip-link {
+  position: fixed;
+  left: 50%;
+  top: 0.75rem;
+  z-index: 120;
+  transform: translate(-50%, -200%);
+  background: var(--color-bone);
+  color: var(--color-void);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: transform 200ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+@supports (scrollbar-width: thin) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(243 240 245 / 0.18) var(--color-void);
+  }
+}
+
+/* Mobile menu entrance */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-menu-panel] {
+  animation: menu-in 280ms ease both;
 }
