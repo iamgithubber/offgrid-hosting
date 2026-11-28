@@ -90,12 +90,21 @@ try {
     .getByRole("link", { name: /^Tickets$/ })
     .first()
     .click();
-  await page.waitForTimeout(1600);
-  const ticketsTop = await page.evaluate(() => {
-    const el = document.getElementById("tickets");
-    return el ? Math.round(el.getBoundingClientRect().top) : null;
+  await page.waitForURL("**/tickets");
+  await page.waitForTimeout(900);
+  const ticketPage = await page.evaluate(() => {
+    const overlay = document.getElementById("cinematic-intro");
+    const button = document.querySelector(".ticket-pass button");
+    return {
+      path: location.pathname,
+      title: document.title,
+      heading: document.getElementById("tickets-title")?.textContent?.trim(),
+      checkoutDisabled: button?.disabled ?? null,
+      introDisplay: overlay ? getComputedStyle(overlay).display : "missing",
+      pageOverflow: document.documentElement.scrollWidth - innerWidth,
+    };
   });
-  console.log("AFTER TICKETS LINK", { ticketsTop });
+  console.log("AFTER TICKETS LINK", ticketPage);
   await page.close();
 
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -126,6 +135,25 @@ try {
     };
   });
   console.log("HERO LOCKUP", heroLockup);
+
+  await desktop.evaluate(() => window.scrollTo({ top: 320, behavior: "instant" }));
+  await desktop.waitForTimeout(850);
+  const guideState = await desktop.evaluate(() => {
+    const guide = document.querySelector(".hero-guide__logo");
+    const heroLogo = document.querySelector("[data-hero-logo]");
+    const signal = document.querySelector(".living-signal");
+    return {
+      guideOpacity: guide ? getComputedStyle(guide).opacity : null,
+      guideWidth: guide ? Math.round(guide.getBoundingClientRect().width) : null,
+      heroLogoOpacity: heroLogo ? getComputedStyle(heroLogo).opacity : null,
+      signalOpacity: signal ? getComputedStyle(signal).opacity : null,
+      scrollY: Math.round(scrollY),
+    };
+  });
+  console.log("HERO GUIDE", guideState);
+
+  await desktop.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await desktop.waitForTimeout(500);
 
   await desktop.getByRole("link", { name: /Explore events/i }).click();
   await desktop.waitForTimeout(1800);

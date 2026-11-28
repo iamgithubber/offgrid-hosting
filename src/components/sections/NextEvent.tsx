@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EventPoster } from "@/components/sections/EventPoster";
 import { EventCountdown } from "@/components/ui/EventCountdown";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -128,6 +129,12 @@ export function NextEvent() {
               data-reveal
             >
               <TicketAction event={event} />
+              <Link
+                href="/tickets"
+                className="label mt-3 inline-flex min-h-11 items-center gap-2 text-ash transition-colors hover:text-violet-light"
+              >
+                Open ticket page <span aria-hidden="true">↗</span>
+              </Link>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

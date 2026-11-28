@@ -258,7 +258,7 @@ export function LivingSignal() {
 
   return (
     <div ref={rootRef} className="living-signal" aria-hidden="true">
-      <div ref={axisRef} className="living-signal__axis">
+      <div ref={axisRef} data-signal-axis className="living-signal__axis">
         <span className="living-signal__line" data-signal-fade />
         <span ref={progressRef} className="living-signal__progress" data-signal-fade />
         <span className="living-signal__label" data-signal-fade>
@@ -275,7 +275,7 @@ export function LivingSignal() {
         ))}
       </div>
 
-      <div ref={markerRef} className="living-signal__marker">
+      <div ref={markerRef} data-signal-marker className="living-signal__marker">
         <svg
           viewBox="0 0 64 64"
           fill="none"

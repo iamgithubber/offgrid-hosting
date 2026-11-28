@@ -26,7 +26,7 @@ export const siteConfig = {
     { label: "About", href: "#about" },
     { label: "Artists", href: "#artists" },
   ],
-  ticketHref: "#tickets",
+  ticketHref: "/tickets",
   /** Shown in the mobile menu. */
   editionLabel: "EDITION 001 / AWAITING SIGNAL",
 } as const;

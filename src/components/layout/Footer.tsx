@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
 import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
 
@@ -21,12 +22,18 @@ export function Footer() {
             aria-label="Footer"
             className="flex flex-wrap items-center gap-x-8 gap-y-1"
           >
-            <a
-              href="#events"
+            <Link
+              href="/#events"
               className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
             >
               Events
-            </a>
+            </Link>
+            <Link
+              href="/?intro=1"
+              className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
+            >
+              Watch the film
+            </Link>
 
             {hasInstagramProfile ? (
               <a

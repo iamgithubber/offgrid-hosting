@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
@@ -19,16 +20,23 @@ type MenuLink = {
   instagram?: boolean;
 };
 
-const menuLinks: MenuLink[] = [
-  ...siteConfig.navLinks,
-  {
-    label: "Instagram",
-    href: instagramHref,
-    external: hasInstagramProfile,
-    instagram: true,
-  },
-  { label: "Tickets", href: siteConfig.ticketHref, ticket: true },
-];
+function getMenuLinks(pathname: string): MenuLink[] {
+  const sectionHref = (href: string) => (pathname === "/" ? href : `/${href}`);
+
+  return [
+    ...siteConfig.navLinks.map((link) => ({
+      ...link,
+      href: sectionHref(link.href),
+    })),
+    {
+      label: "Instagram",
+      href: hasInstagramProfile ? instagramHref : sectionHref("#instagram"),
+      external: hasInstagramProfile,
+      instagram: true,
+    },
+    { label: "Tickets", href: siteConfig.ticketHref, ticket: true },
+  ];
+}
 
 function focusDestination(href: string) {
   if (!href.startsWith("#")) return;
@@ -44,6 +52,8 @@ function focusDestination(href: string) {
 }
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
+  const pathname = usePathname();
+  const menuLinks = getMenuLinks(pathname);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

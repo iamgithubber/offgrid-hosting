@@ -21,7 +21,8 @@ export const introFilm = {
     width: 727,
     height: 569,
   },
-  sessionKey: "offgrid-intro-seen",
+  poster: "/intro/offgrid-intro-poster.jpg",
+  sessionKey: "offgrid-intro-seen-v2",
 } as const;
 
 /**

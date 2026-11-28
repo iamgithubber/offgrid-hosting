@@ -35,7 +35,7 @@ try {
         error: video?.error,
         locked: document.documentElement.classList.contains("intro-locked"),
         inert: document.querySelectorAll("[inert]").length,
-        session: sessionStorage.getItem("offgrid-intro-seen"),
+        session: sessionStorage.getItem("offgrid-intro-seen-v2"),
       };
     }),
   );
@@ -113,7 +113,7 @@ try {
         inert: document.querySelectorAll("[inert]").length,
         overflow: getComputedStyle(document.documentElement).overflow,
         active: document.activeElement?.id,
-        session: sessionStorage.getItem("offgrid-intro-seen"),
+        session: sessionStorage.getItem("offgrid-intro-seen-v2"),
       };
     }),
   );
@@ -246,7 +246,7 @@ try {
         h1Opacity: getComputedStyle(document.getElementById("hero-title")).opacity,
         headerOpacity: getComputedStyle(document.querySelector("header")).opacity,
         locked: document.documentElement.classList.contains("intro-locked"),
-        session: sessionStorage.getItem("offgrid-intro-seen"),
+        session: sessionStorage.getItem("offgrid-intro-seen-v2"),
       };
     }),
   );
@@ -281,7 +281,7 @@ try {
           : null,
         locked: document.documentElement.classList.contains("intro-locked"),
         inert: document.querySelectorAll("[inert]").length,
-        session: sessionStorage.getItem("offgrid-intro-seen"),
+        session: sessionStorage.getItem("offgrid-intro-seen-v2"),
         videoError: (() => {
           const video = document.querySelector(".cinematic-intro__video");
           return video?.error ? video.error.code : null;
@@ -295,7 +295,7 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await reduced.goto(`${BASE}?intro=1`, { waitUntil: "domcontentloaded" });
+  await reduced.goto(BASE, { waitUntil: "domcontentloaded" });
   await reduced.waitForTimeout(900);
   report(
     "REDUCED MOTION",

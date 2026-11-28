@@ -8,6 +8,7 @@
 | ----------------------------------------- | ------------------------------------------------------------------------------------- |
 | `assets/video/offgrid-intro-source.mp4`   | Untouched supplied source. 1280 × 720 H.264, 7.929s, stereo AAC. Not served.          |
 | `public/intro/offgrid-intro.mp4`          | Delivered web film. 1280 × 720 H.264, 7.917s, **no audio track**, ~978 KB, faststart. |
+| `public/intro/offgrid-intro-poster.jpg`   | Poster shown when a phone blocks muted autoplay; 1280 × 720, 24 KB.                   |
 | `public/brand/offgrid-logo.png`           | Transparent full lockup source for the handoff and JSON-LD.                           |
 | `public/brand/offgrid-logo-hero-384.webp` | Pre-sized hero lockup for ≤767px.                                                     |
 | `public/brand/offgrid-logo-hero-768.webp` | Pre-sized hero lockup for ≥768px.                                                     |
@@ -45,6 +46,8 @@ visible: 18, 18, 1073 × 914 inside the 1109 × 950 image
 
 The hero renders the same full lockup from pre-sized 384/768px WebP derivatives (matching aspect and transparent margin) with an explicit media-matched preload, so the handoff geometry and the settled hero use the same visible box without waiting on a runtime image optimiser.
 
+When the visitor scrolls, `HeroLogoGuide` takes over that exact lockup, scrubs it into the LivingSignal gutter and hands over to the crest. Scrolling back restores the hero lockup. Reduced motion disables the guide.
+
 The video renders with:
 
 - `object-fit: cover` when the viewport aspect ratio is 1:1 or wider
@@ -70,10 +73,12 @@ The film is skippable via the bottom-right control or `Escape`. A skip seeks to 
 
 ## Fallbacks and preferences
 
-- **Autoplay rejected / media error / stalled playback** — the overlay hands off to the same centred hero. The site content remains mounted and usable.
-- **`prefers-reduced-motion: reduce`** — no video is mounted, the overlay is hidden, and the settled hero is shown immediately. The living signal and atmospheric orbit are also hidden.
+- **Autoplay rejected** — the poster stays visible with a circular **Play the opening film** control. The first tap plays the film; if playback fails, the overlay hands off to the centred hero. A failed autoplay does not mark the film seen.
+- **Media error / stalled playback** — the overlay hands off to the same centred hero. The site content remains mounted and usable.
+- **`prefers-reduced-motion: reduce`** — a normal visit skips the video and shows the settled hero. The footer **Watch the film** link (`?intro=1`) is an explicit override. The guide, living signal, hero float and atmospheric orbit remain disabled.
+- **Home only** — `/tickets` and other routes never show the overlay. The preflight checks `window.location.pathname`.
 - **No JavaScript** — a `<noscript>` rule hides the film overlay and the hero is already rendered with all content visible.
-- **No replay** — `sessionStorage` under `offgrid-intro-seen`. To intentionally replay: `?intro=1`. To bypass: `?intro=0`.
+- **No replay** — `sessionStorage` under `offgrid-intro-seen-v2`, written only after completion or skip. To intentionally replay: `?intro=1`. To bypass: `?intro=0`.
 
 ## Replaying and testing
 
@@ -90,7 +95,7 @@ open 'http://localhost:3000/?intro=0'
 npm run qa:intro
 ```
 
-`qa:a11y` also audits the film overlay dialog, and `qa:intro` checks autoplay, muted playback, the ended handoff, desktop/mobile lockup geometry, skip, fallback, session and reduced motion.
+`qa:a11y` audits the film overlay, home and `/tickets`; `qa:intro` checks autoplay, muted playback, the ended handoff, desktop/mobile lockup geometry, skip, fallback, session and reduced motion; `qa:interactions` also verifies the hero-to-guide takeover.
 
 ## Hero geometry
 
@@ -101,4 +106,4 @@ The permanent real lockup is the full transparent image at `data-hero-logo`, cen
 
 After the handoff, the settled logo drifts up and down by up to 8px on a 7s loop. The float is paused while the opening film is active and disabled under `prefers-reduced-motion`.
 
-The full lockup contains the OFFGRID / NATION wordmark, so the hero does not repeat it. The title/support/CTA sit below, with the page's 50svh logo centre preserved.
+The full lockup contains the OFFGRID / NATION wordmark, so the hero does not repeat it. The title/support/CTA sit below, with the page's 50svh logo centre preserved until the first scroll, when `HeroLogoGuide` takes it into the gutter.

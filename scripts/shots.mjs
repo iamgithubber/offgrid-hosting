@@ -58,6 +58,30 @@ async function shootIntro() {
   await mobile.close();
 }
 
+async function shootTickets() {
+  const desktop = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+  });
+  await desktop.goto(`${BASE}/tickets`, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await desktop.waitForTimeout(400);
+  await shot(desktop, "desktop-tickets");
+  await desktop.close();
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await mobile.goto(`${BASE}/tickets`, { waitUntil: "networkidle" });
+  await mobile.evaluate(() => document.fonts.ready);
+  await mobile.waitForTimeout(400);
+  await shot(mobile, "mobile-tickets");
+  await mobile.close();
+}
+
 async function shootDesktop() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
@@ -204,6 +228,7 @@ async function shootReduced() {
 }
 
 await shootIntro();
+await shootTickets();
 await shootDesktop();
 await shootMobile();
 await shootReduced();

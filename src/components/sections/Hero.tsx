@@ -1,5 +1,6 @@
 import { BrandFullLogo } from "@/components/brand/Logo";
 import { OrbitGlyph } from "@/components/ui/OrbitGlyph";
+import { isEventAnnounced, nextEvent } from "@/data/events";
 
 /**
  * The hero is mounted underneath the cinematic film.
@@ -9,6 +10,20 @@ import { OrbitGlyph } from "@/components/ui/OrbitGlyph";
  * lets it settle back into this centre as the hero copy reveals.
  */
 export function Hero() {
+  const announced = isEventAnnounced(nextEvent);
+  const status = announced ? "SIGNAL LIVE" : "AWAITING SIGNAL";
+  const location = nextEvent.city
+    ? `${nextEvent.city} / ${nextEvent.country}`
+    : "LOCATION TBC";
+  const entry =
+    nextEvent.ticketStatus === "on-sale"
+      ? "ENTRY OPEN"
+      : nextEvent.ticketStatus === "sold-out"
+        ? "SOLD OUT"
+        : nextEvent.ticketStatus === "closed"
+          ? "ENTRY CLOSED"
+          : "ENTRY OPENS SOON";
+
   return (
     <section
       aria-labelledby="hero-title"
@@ -29,6 +44,33 @@ export function Hero() {
         <div className="hero-logo-veil violet-veil absolute top-[50svh] left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2" />
 
         <div className="hero-horizon absolute inset-x-0 bottom-0 h-48" />
+      </div>
+
+      <span className="hero-watermark display" aria-hidden="true">
+        {nextEvent.edition}
+      </span>
+
+      <div className="hero-top-rail" aria-hidden="true">
+        <span className="label flex items-center gap-3">
+          <span className="hero-status-dot" />
+          Underground frequency
+        </span>
+        <span className="label">
+          Edition {nextEvent.edition} <span className="text-bone/80">/ {status}</span>
+        </span>
+      </div>
+
+      <div className="hero-side hero-side--left" aria-hidden="true">
+        <span className="label">Next transmission</span>
+        <span className="hero-side__value display">{nextEvent.edition}</span>
+        <span className="label">{status}</span>
+      </div>
+
+      <div className="hero-side hero-side--right" aria-hidden="true">
+        <span className="label">Location</span>
+        <span className="hero-side__value hero-side__value--small">{location}</span>
+        <span className="label">Entry</span>
+        <span className="hero-side__value hero-side__value--small">{entry}</span>
       </div>
 
       <div className="hero-logo-frame">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
@@ -10,8 +11,11 @@ import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const sectionHref = (href: string) => (pathname === "/" ? href : `/${href}`);
+  const instagramPath = hasInstagramProfile ? instagramHref : sectionHref("#instagram");
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -73,7 +77,7 @@ export function Navbar() {
             {siteConfig.navLinks.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={sectionHref(link.href)}
                 className="nav-link label relative inline-flex min-h-11 items-center text-ash transition-colors duration-300 after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-violet after:transition-transform after:duration-300 hover:text-bone hover:after:scale-x-100"
               >
                 {link.label}
@@ -81,7 +85,7 @@ export function Navbar() {
             ))}
 
             <a
-              href={instagramHref}
+              href={instagramPath}
               {...(hasInstagramProfile
                 ? { target: "_blank", rel: "me noopener noreferrer" }
                 : {})}

@@ -1,6 +1,6 @@
 # OFFGRID NATION
 
-A black-first, single-page website for an underground electronic music movement. It opens with a full-screen OFFGRID NATION logo film, then hands the exact final lockup into the permanent centre of the hero. From there, a persistent living signal carries the crest through Event, Sound, People / Archive, Artists and Instagram in the page gutter, before converging into the final emblem.
+A black-first home experience for an underground electronic music movement, plus a dedicated `/tickets` route. It opens with a full-screen OFFGRID NATION logo film, then hands the exact final lockup into the centre of the hero. As the visitor scrolls, that centred lockup leaves its slot and becomes the live guide: it travels into the right gutter, hands over to the LivingSignal crest and moves like a wave through Event, Sound, People / Archive, Artists and Instagram before converging into the final emblem.
 
 Built with Next.js App Router, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger and a small amount of Lucide iconography. The Instagram glyph is a local thin-line SVG because the installed Lucide major no longer ships brand marks. No stock photography, fake artists, invented event details or fake ticket availability.
 
@@ -30,7 +30,7 @@ The site is honest about the information that was not supplied:
 - **Photography** — the About image slots are art-directed “image pending” plates, not stock or AI photos pretending to be a real night.
 - **Instagram** — the nav, mobile menu, footer, Artists prompt, JSON-LD and the new `#instagram` section all read from `siteConfig.instagram`. No handle was supplied, so the UI shows `PROFILE / AWAITING SIGNAL`; the nav icon points to the section rather than a dead profile. The six-cell preview is driven by `src/data/instagram.ts` and shows editable pending slots until real posts are added. No follower counts, engagement or invented posts are rendered.
 - **Contact** — no email was supplied. The footer shows an honest `/ soon` state.
-- **Ticket CTA** — becomes a working `GET YOUR TICKET →` only when `ticketStatus: "on-sale"` and a real `ticketUrl` are both configured. Every other status refuses to render a dead checkout link.
+- **Tickets** — `/tickets` is now a dedicated route so checkout can grow independently of the one-page transmission. The page currently shows the honest unannounced state (`ENTRY OPENS SOON`), a disabled checkout control and the intended Razorpay → verified payment → unique emailed ticket flow. The full build plan lives in [`docs/tickets-checkout.md`](docs/tickets-checkout.md). No payment is collected until the integration and real event data exist.
 - **Domain** — falls back to the reserved `https://offgridnation.example`. Set `NEXT_PUBLIC_SITE_URL` before a production build.
 - **Social image** — `public/brand/og.jpg` is a real capture of this hero, not a stock template.
 
@@ -39,8 +39,9 @@ The site is honest about the information that was not supplied:
 The provided tribal-futuristic crest is the source of truth. The untouched master lives at `assets/brand/offgrid-logo-master.png`. The site never redraws, recolours or distorts it; it uses faithful crops with the black background lifted into alpha.
 
 - The navbar uses the crest plus the original OFFGRID / NATION wordmark.
-- The opening film hands off to the full transparent lockup (`offgrid-logo.png`) at the exact centre of the hero. That lockup is a separate real DOM image from first paint, not a video frame.
-- The living signal reuses the crest asset. Only its orbit geometry is new SVG; no second logo, redraw or recolour has been introduced.
+- The opening film hands off to the full transparent lockup at the exact centre of the hero. That lockup is a separate real DOM image from first paint, not a video frame.
+- The hero renders the full lockup from pre-sized 384/768px WebP derivatives with a media-matched preload; the full PNG remains the JSON-LD/source asset.
+- On scroll, a fixed real-logo guide takes over the hero lockup's exact pixels, travels to the gutter, then hands the crest to the LivingSignal. The living signal reuses the crest asset; only its orbit geometry is new SVG.
 - The full lockup is also the Organization JSON-LD reference.
 - See [`docs/brand-assets.md`](docs/brand-assets.md) and [`docs/intro-film.md`](docs/intro-film.md) for asset and handoff details.
 
@@ -208,15 +209,17 @@ This bypasses the opening film with `?intro=0`, captures the settled hero and cr
 
 ## The cinematic opening
 
-The first visit is a single continuous sequence: full-screen logo film → real lockup crossfade → lockup settles back into the hero centre → navigation, atmosphere and hero copy reveal around it.
+The first visit is a single continuous sequence: full-screen logo film → real lockup crossfade → lockup settles into the hero centre → navigation, atmosphere and hero copy reveal around it → on first scroll the lockup peels away into the guide and the site begins to move around it.
 
 ### The film
 
 - The source asset supplied in `public` was an 8-second, 1280 × 720 H.264 MP4 with a stereo AAC track. There was no MP3 in the project.
 - The delivered file is `public/intro/offgrid-intro.mp4`: **H.264, 1280 × 720, 7.917s, ~978 KB, audio-free, faststart**. The `<video>` is also `muted` as a second guarantee of no sound.
 - The untouched source is kept out of `/public` at `assets/video/offgrid-intro-source.mp4`.
-- The video is mounted after hydration so the skip first-paint is pure black, then plays automatically, muted and inline. It has no controls, no loop and is never replayed in the same session.
-- A restrained `SKIP INTRO ↗` control appears bottom-right and seeks to the last frame before performing the same handoff. `Escape` also skips.
+- The film is home-only. The video is mounted after hydration, plays automatically, muted and inline, and has no controls or loop.
+- It uses a fresh session key (`offgrid-intro-seen-v2`) and is marked seen only after it actually ends or the visitor skips it. A failed autoplay does not consume the intro.
+- On phones that block muted autoplay, the film shows its poster with a circular **Play the opening film** control instead of silently disappearing. The poster is `public/intro/offgrid-intro-poster.jpg`.
+- A bare-text `SKIP INTRO ↗` control sits bottom-right and seeks to the last frame before performing the handoff. `Escape` also skips. A **Watch the film** link in the footer re-opens `/?intro=1` on demand.
 - A black mask is positioned over the actual video content box to remove the film's small bottom-right platform watermark in both cover and contain layouts.
 
 ### The handoff
@@ -232,14 +235,21 @@ The first visit is a single continuous sequence: full-screen logo film → real 
 
 - The client component is state-driven: `intro → handoff → hero`, with a preflight inline script that prevents a flash of the site behind the film.
 - The `ended` event drives the normal handoff. There is no timer-only completion path.
-- If autoplay is rejected, the file fails, or playback stalls, the film hands off gracefully to the same centred hero. The hero and all content remain mounted and usable.
-- `prefers-reduced-motion: reduce` skips the film entirely, reveals the settled hero and does not mount the video. The living signal and atmospheric orbit are also hidden.
-- The film plays once per browser session (`sessionStorage`). To explicitly replay it: `?intro=1`. To bypass it for QA or screenshots: `?intro=0`.
+- If autoplay is rejected, the poster and Play control remain available; a media error or failed playback hands off gracefully to the centred hero. The hero and all content remain mounted and usable.
+- `prefers-reduced-motion: reduce` skips the film on a normal visit, reveals the settled hero and does not mount the video. The footer **Watch the film** link (`?intro=1`) is an explicit override for someone who wants to watch it.
+- The film is marked seen only after completion/skip. To explicitly replay it: `?intro=1`. To bypass it for QA or screenshots: `?intro=0`.
 - Listeners, timers, GSAP timelines and the intro lock/inert attrs are cleaned up. No intro state is written on scroll.
+
+### The logo guide
+
+- `src/components/motion/HeroLogoGuide.tsx` owns the visible handoff from the centre. Once the visitor scrolls past 160px, the real hero lockup fades and a fixed clone of the same full lockup takes over at the exact position on screen.
+- The clone scrubs toward the LivingSignal's first gutter waypoint, shrinking from the hero size to the guide mark. At the Events handoff it fades into the LivingSignal, which continues the wave through every section.
+- Scrolling back up reverses the handoff to the hero lockup. Reduced motion disables this guide entirely, along with the LivingSignal and the hero float.
+- The guide is `aria-hidden` and pointer-transparent; it never blocks copy, controls or CTAs.
 
 ### The persistent living signal
 
-After the hero, the same crest continues as a small, persistent beacon in the right page gutter.
+After the scroll handoff from the hero lockup, the same crest continues as a small, persistent beacon in the right page gutter.
 
 - `src/components/motion/LivingSignal.tsx` renders one crest + SVG orbit system. It is `aria-hidden`, `pointer-events: none`, and sits inside the gutter at every breakpoint, so it cannot cover copy, controls or CTAs.
 - An `IntersectionObserver` tracks the active section. Events, Sound, People / Archive, Artists and Instagram each own a waypoint on the fixed trajectory. On transition, GSAP moves the beacon along the line with a small x-offset weave and a restrained rotation.
@@ -267,21 +277,24 @@ assets/video/                 untouched intro source (with its original audio; n
 public/brand/                 derived brand crops, OG image, grain
 public/intro/                 audio-free, web-optimised opening film
 public/images/                real event photography goes here
-src/app/                      App Router layout, metadata, page, 404, robots, sitemap
+src/app/                      App Router layout, metadata, home, /tickets, 404, robots, sitemap
+src/app/tickets/              Dedicated ticket route + checkout-ready state
 src/components/
   brand/                      logo images and lockups
   layout/                     navbar, mobile menu, footer
-  motion/                     CinematicIntro, LivingSignal, SectionReveals
-  sections/                   Hero, NextEvent, Sound, About, Artists, Instagram, FinalCta
+  motion/                     CinematicIntro, HeroLogoGuide, LivingSignal, SectionReveals
+  sections/                   Hero, SignalTicker, NextEvent, Sound, Manifesto, About,
+                              Artists, Instagram, FinalCta
   ui/                         ButtonLink, SectionLabel, OrbitGlyph, MediaPlate,
                               TicketAction, EventCountdown, TransmissionIndicator,
                               InstagramGlyph
 src/data/                     site, events, artists, sound, media, instagram, intro
 src/lib/                      small utilities
+docs/                         brand, intro-film and tickets-checkout handoff notes
 scripts/                      brand prep, OG capture, intro QA and site QA scripts
 ```
 
-The page order is Hero → Next Frequency → Sound → People → Archive plates → Artists → Instagram → Final Invitation. The persistent signal follows that path and retires at the invitation.
+The home order is Hero → SignalTicker → Next Frequency → Sound → Manifesto → People → Archive plates → Artists → Instagram → Final Invitation. The persistent guide follows that path and retires at the invitation. `/tickets` is a separate route with the same shell and no opening film.
 
 ## Quality checks
 
@@ -303,17 +316,17 @@ npx playwright install chromium
 With a dev or production server running:
 
 ```bash
-npm run qa:a11y           # axe-core: desktop, tablet, mobile, open menu and the opening film
+npm run qa:a11y           # axe-core: home, tablet, mobile, menu, /tickets and the opening film
 npm run qa:intro          # film autoplay, ended handoff, skip, fallback, session, mobile and reduced motion
-npm run qa:interactions   # menu focus trap, Escape, anchor navigation, Instagram entry, hero lockup, reduced motion
-npm run qa:responsive     # 320 / 375 / 768 / 980 / 1024 / 1280 / 1440 overflow, gutter and nav breakpoint
+npm run qa:interactions   # menu focus trap, Escape, anchors, Instagram, ticket route, hero/guide, reduced motion
+npm run qa:responsive     # 7 home widths + 4 /tickets widths: overflow, gutter, ticket pass
 npm run qa:signal         # living signal: gutter safety, section travel, convergence, mobile, reduced motion
-npm run qa:shots          # film, hero and section screenshots to /qa (gitignored)
+npm run qa:shots          # film, home, guide, section and ticket screenshots to /qa (gitignored)
 ```
 
 The site-facing QA commands open the page with `?intro=0` so they test the settled experience rather than the opening film. `qa:intro` explicitly forces the film with `?intro=1`. To replay the film in a browser, append `?intro=1`; to bypass it, append `?intro=0`.
 
-The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide. The `qa:responsive` suite passed all seven widths with no page overflow, the signal inside the gutter, and the nav breakpoint correct. The `qa:signal` suite (19 checks) reported:
+The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide, and `/tickets` at 1440, 768, 390 and 320. The `qa:responsive` suite passed all home widths and all four ticket widths with no page overflow, the signal inside the gutter, and the ticket pass within the viewport. The `qa:signal` suite (19 checks) reported:
 
 - signal hidden during the hero, then visible at each of the five section waypoints
 - every beacon position outside the content gutter on desktop and mobile
@@ -329,18 +342,22 @@ The `qa:intro` lifecycle checks reported:
 - page scroll locked and header/main/footer/skip-link inert during the film
 - real lockup handoff at the film's measured footprint on desktop and mobile
 - desktop settle to `(720, 450)` at 384px; mobile settle to `(195, 422)` at 200px
-- session replay suppressed after completion
-- skip, autoplay/file failure fallback and reduced-motion bypass all reach the settled hero
+- session still unset during playback, then set after completion/skip
+- skip, autoplay/file failure fallback, mobile and reduced-motion bypass all reach the settled hero
+- the hero guide takes over at scroll: guide opacity 1, hero logo 0, signal still 0 at 320px
+- the ticket route loads without the film overlay, with the checkout state disabled
 - zero page errors
 
-Axe reported no WCAG A/AA violations at desktop, tablet, mobile, with the mobile menu open, or on the opening film dialog.
+Axe reported no WCAG A/AA violations at desktop, tablet, mobile, with the mobile menu open, on `/tickets`, or on the opening film dialog.
 
 The final local Lighthouse runs against the production build reported:
 
-- **Desktop** (settled hero via `?intro=0`) — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.8s, CLS 0, TBT 0ms
-- **Mobile** — Performance **94** on the final loaded-host run (LCP 3.2s, CLS 0, TBT 50ms); the first-visit film measured **91** on the latest loaded-host pass (it measured 93 earlier; LCP 3.2s, TBT 170ms). This heavily loaded review host has fluctuated between roughly **91–96** across reruns. The LCP element is the hero lockup image, which is pre-sized to 384/768px WebP and explicitly preloaded; the film itself does not add an LCP penalty. Accessibility, best practices and SEO are **100** on both the settled hero and the film overlay.
+- **Desktop home** (settled via `?intro=0`) — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.8s, CLS 0, TBT 0ms
+- **Mobile home** — Performance **93–100** across loaded-host reruns (the best clean run was **100** at LCP 1.8s; the last run was **93** at LCP 3.3s, TBT 40ms), Accessibility **100**, Best practices **100**, SEO **100**, CLS 0. The 12px label floor cleared Lighthouse's legible-font-size audit at 100%.
+- **Mobile `/tickets`** — Performance **94**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 3.0s, CLS 0, TBT 130ms.
+- **Mobile opening film** (`?intro=1`) — Performance **90**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 3.7s, CLS 0, TBT 20ms. This one-time film is the heaviest first paint by design; once watched, the home returns to the settled 100.
 
-The mobile performance variance tracks host CPU/network load; the functional suites are deterministic and green. The desktop settled composition is the clean 100 across all four categories.
+The loaded review host still varies run to run; the functional suites are deterministic. Desktop is consistently clean; the settled mobile home has hit 100 and the film/ticket routes are intentionally heavier first paints.
 
 ## Deployment
 
@@ -354,19 +371,23 @@ The project is set up for Vercel or any Node host:
 
 ## Notes and intentional decisions
 
-- The opening film is a one-time, session-scoped experience. It is deliberately skippable, audio-free and bypassed for reduced motion. The source supplied in `public` was an MP4 with an AAC track, not an MP3; the delivered file has no audio track at all and the video element is muted as well.
-- The old nav → hero → nav scroll journey is retired. The full lockup now stays at the centre of the hero; the living signal takes over the navigation-thread role from the Events section onward.
-- The opening film's final lockup is matched by a real transparent image, not a video still. The video fades over that image, and the image then retreats into the hero. The film's small platform watermark is masked without altering the lockup.
+- The opening film is a one-time, home-only, session-scoped experience. It is skippable, audio-free, and marked seen only after a real completion/skip. The source supplied in `public` was an MP4 with an AAC track, not an MP3; the delivered file has no audio track at all and the video element is muted as well.
+- A phone that blocks muted autoplay gets the film poster and a Play control instead of an unexplained hero. The footer keeps an explicit **Watch the film** link for anyone who wants it again.
+- The old nav → hero → nav scroll journey is retired. The hero lockup now becomes the guide: `HeroLogoGuide` takes over the lockup as the visitor scrolls, shrinks it into the gutter and hands it to the LivingSignal, which carries it through every section.
+- The opening film's final lockup is matched by a real transparent image, not a video still. The video fades over that image, and the image then moves into the guide. The film's small platform watermark is masked without altering the lockup.
 - The film locks scrolling and marks the page inert for its duration, then restores scroll, focus and layout without a gutter jump.
+- The hero carries a top status rail, edition watermark, side transmission data and a live ticker; the Manifesto interlude uses only supplied brand language. The page is intentionally fuller without inventing dates, artists or availability.
+- The entire label style is 12px now, which improved mobile legibility and cleared the Lighthouse font-size audit.
 - The nav is edge-aligned rather than a contained pill, keeping the brand mark and the page gutters aligned.
-- The Tickets nav item is quiet text with a violet status dot; the hero and header deliberately avoid boxes around text.
+- The Tickets nav item is quiet text with a violet status dot and points to `/tickets`; the hero and header deliberately avoid boxes around text.
 - The event poster is a real designed object in the page, not a generic card grid. With no poster asset it renders as a clearly marked placeholder composition; adding `poster` swaps in the official artwork.
-- The mobile menu is a full-screen dialog with a focus trap, Escape handling, body scroll lock and focus restoration. Its index is now `005`, with Instagram between Artists and Tickets.
+- The mobile menu is a full-screen dialog with a focus trap, Escape handling, body scroll lock and focus restoration. Its index is now `005`, with Instagram between Artists and Tickets; the Tickets entry goes to `/tickets`. Section links from `/tickets` point back to `/#events`, `/#about` and `/#artists`.
 - The Instagram entry uses a local thin-line glyph, not a Lucide brand icon. When the profile URL is empty it is still a useful anchor to `#instagram`; once configured it becomes an external new-tab link.
 - The About image plates are intentionally empty until real event photography exists. This is not an unfinished state; it is labelled and designed to be filled.
 - The Instagram preview deliberately exposes its pending state. An empty curated array is better than inventing a feed, engagement metrics or fake posts.
 - The roster's oversized “TBA” is decorative and hidden from assistive technology; the meaning is stated in adjacent copy and in a screen-reader-only line.
 - There is no fake audio player or fake playback UI in the Sound section. Genres are a typographic index with a restrained hover light.
+- `/tickets` is deliberately a separate route so Razorpay order creation, signature verification, ticket issuance, email delivery and door scanning can be added without complicating the home film/guide choreography. No checkout is active while the event is unannounced.
 - The final CTA is numbered `06`; the new Instagram chapter is `05 / AFTER DARK`. All existing section IDs remain intact.
 - The living signal is a navigation beacon, not a new logo. It uses the supplied crest, stays in the gutter, and hands the eye to the static final emblem.
 

@@ -66,12 +66,39 @@ try {
       failures.push(`${width}px desktop nav visible`);
   }
 
+  const tickets = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  await tickets.goto(`${BASE}/tickets`, { waitUntil: "networkidle" });
+  await tickets.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 390, 768, 1440]) {
+    await tickets.setViewportSize({ width, height: 900 });
+    await tickets.waitForTimeout(350);
+    const data = await tickets.evaluate(() => {
+      const pass = document.querySelector(".ticket-pass");
+      const heading = document.getElementById("tickets-title");
+      return {
+        width: innerWidth,
+        pageOverflow: document.documentElement.scrollWidth - innerWidth,
+        headingWidth: heading ? Math.round(heading.getBoundingClientRect().width) : null,
+        passWidth: pass ? Math.round(pass.getBoundingClientRect().width) : null,
+      };
+    });
+    console.log("TICKETS", JSON.stringify(data));
+    if (data.pageOverflow !== 0)
+      failures.push(`tickets ${width}px page overflow ${data.pageOverflow}`);
+    if (data.passWidth && data.passWidth > width)
+      failures.push(`tickets ${width}px ticket pass overflow`);
+  }
+  await tickets.close();
+
   if (failures.length > 0) {
     console.log(`\nFAIL\n${failures.join("\n")}`);
     process.exitCode = 1;
   } else {
     console.log(
-      `\nPASS — ${WIDTHS.length} widths clean: no overflow, signal in gutter, nav breakpoint correct.`,
+      `\nPASS — ${WIDTHS.length} home widths and 4 ticket widths clean: no overflow, signal in gutter, nav breakpoint correct.`,
     );
   }
 } finally {

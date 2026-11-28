@@ -15,7 +15,7 @@ export function TicketAction({ event }: { event: OffgridEvent }) {
             {event.price ?? "Official ticket link"}
           </p>
         </div>
-        <ButtonLink href={event.ticketUrl as string}>Get your ticket</ButtonLink>
+        <ButtonLink href="/tickets">Get your ticket</ButtonLink>
       </div>
     );
   }

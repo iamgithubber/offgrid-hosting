@@ -14,11 +14,11 @@ var params=new URLSearchParams(window.location.search);
 var mode=params.get("intro");
 var force=mode==="1"||mode==="replay";
 var skip=mode==="0"||mode==="off";
+var isHome=window.location.pathname==="/";
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var seen=sessionStorage.getItem("${introFilm.sessionKey}")==="1";
-if(reduced||(!force&&(skip||seen))){document.documentElement.setAttribute("data-intro-skip","true");return;}
+if(!isHome||(!force&&(reduced||skip||seen))){document.documentElement.setAttribute("data-intro-skip","true");return;}
 document.documentElement.classList.add("intro-locked");
-try{sessionStorage.setItem("${introFilm.sessionKey}","1");}catch(e){}
 var nodes=document.querySelectorAll("${PAGE_SELECTOR}");
 for(var i=0;i<nodes.length;i++)nodes[i].setAttribute("inert","");
 }catch(e){}})();`;
@@ -69,6 +69,20 @@ export function CinematicIntro() {
 
   const [phase, setPhase] = useState<IntroPhase>("intro");
   const [showVideo, setShowVideo] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
+
+  const playFilm = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) {
+      finishRef.current?.("fallback");
+      return;
+    }
+
+    const attempt = video.play();
+    if (attempt) {
+      attempt.then(() => setNeedsTap(false)).catch(() => finishRef.current?.("fallback"));
+    }
+  }, []);
 
   const skipIntro = useCallback(() => {
     const video = videoRef.current;
@@ -91,9 +105,12 @@ export function CinematicIntro() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const mode = new URLSearchParams(window.location.search).get("intro");
+    const forced = mode === "1" || mode === "replay";
     const skipped =
+      window.location.pathname !== "/" ||
       root.getAttribute("data-intro-skip") === "true" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      (!forced && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     if (skipped) {
       releasePage();
@@ -102,12 +119,6 @@ export function CinematicIntro() {
 
     root.classList.add("intro-locked");
     setPageInert(true);
-
-    try {
-      sessionStorage.setItem(introFilm.sessionKey, "1");
-    } catch {
-      // The film still plays; only the session memory is unavailable.
-    }
 
     const startTimer = window.setTimeout(() => setShowVideo(true), 0);
     const focusTimer = window.setTimeout(() => {
@@ -169,6 +180,7 @@ export function CinematicIntro() {
     const onPlaying = () => {
       started = true;
       window.clearTimeout(fallbackTimer);
+      setNeedsTap(false);
     };
 
     const onLoadedMetadata = () => {
@@ -191,6 +203,14 @@ export function CinematicIntro() {
     const finish = (reason: FinishReason) => {
       if (finished) return;
       finished = true;
+
+      if (reason !== "fallback") {
+        try {
+          sessionStorage.setItem(introFilm.sessionKey, "1");
+        } catch {
+          // The film played; only the session memory is unavailable.
+        }
+      }
 
       clearTimers();
       video.removeEventListener("playing", onPlaying);
@@ -314,12 +334,25 @@ export function CinematicIntro() {
 
     if (!started) {
       fallbackTimer = window.setTimeout(() => {
-        if (!started) finish("fallback");
-      }, 3500);
+        if (started) return;
+        if (video.error) {
+          finish("fallback");
+          return;
+        }
+        setNeedsTap(true);
+      }, 4500);
     }
 
     const playAttempt = video.play();
-    if (playAttempt) playAttempt.catch(() => finish("fallback"));
+    if (playAttempt) {
+      playAttempt.catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+          setNeedsTap(true);
+          return;
+        }
+        finish("fallback");
+      });
+    }
 
     return () => {
       clearTimers();
@@ -361,6 +394,7 @@ export function CinematicIntro() {
             playsInline
             autoPlay
             preload="auto"
+            poster={introFilm.poster}
             controls={false}
             disablePictureInPicture
             aria-hidden="true"
@@ -372,6 +406,20 @@ export function CinematicIntro() {
 
         <div className="cinematic-intro__watermark" aria-hidden="true" />
         <div className="cinematic-intro__vignette" aria-hidden="true" />
+
+        {needsTap ? (
+          <div className="cinematic-intro__tap">
+            <button
+              type="button"
+              onClick={playFilm}
+              className="cinematic-intro__play"
+              aria-label="Play the opening film"
+            >
+              <span className="cinematic-intro__play-icon" aria-hidden="true" />
+            </button>
+            <span className="label text-ash">Play the opening film</span>
+          </div>
+        ) : null}
 
         <div className="cinematic-intro__footer">
           <span className="label cinematic-intro__label">Opening transmission</span>
