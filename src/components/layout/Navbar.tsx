@@ -97,7 +97,7 @@ export function Navbar() {
 
             <a
               href={siteConfig.ticketHref}
-              className="label group inline-flex min-h-11 items-center gap-2.5 border border-line-strong px-4 text-bone transition-colors duration-300 hover:border-violet hover:text-violet-light"
+              className="label group inline-flex min-h-11 items-center gap-2.5 text-bone transition-colors duration-300 hover:text-violet-light"
             >
               <span
                 className="h-1 w-1 rounded-full bg-violet transition-transform duration-300 group-hover:scale-150"
@@ -120,7 +120,7 @@ export function Navbar() {
             </button>
             <a
               href={siteConfig.ticketHref}
-              className="label inline-flex min-h-11 items-center gap-2 border border-line-strong px-3.5 text-bone transition-colors hover:border-violet hover:text-violet-light"
+              className="label inline-flex min-h-11 items-center gap-2 text-bone transition-colors hover:text-violet-light"
             >
               <span className="h-1 w-1 rounded-full bg-violet" aria-hidden="true" />
               Tickets

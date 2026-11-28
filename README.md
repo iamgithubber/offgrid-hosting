@@ -223,8 +223,8 @@ The first visit is a single continuous sequence: full-screen logo film → real 
 
 - The real logo is the original transparent full lockup in the hero (`data-hero-logo`), measured at the final film frame as **277, 70, 727 × 569** inside the 1280 × 720 frame.
 - The video uses `object-fit: cover` in landscape and `contain` in portrait. The handoff math accounts for both, so the film's final lockup and the real lockup share the same centre and visible width before the overlay fades.
-- The film/black overlay fades over 0.7s while the real lockup is already at that footprint. The lockup then retreats to its final hero size over 1.35s. At 1440 × 900 the real lockup handoff is ~939px wide and settles at 280px; at 390 × 844 it is ~229px and settles at 160px.
-- The final lockup centre is exactly `(720, 450)` at 1440 × 900 and `(195, 422)` at 390 × 844.
+- The film/black overlay fades over 0.7s while the real lockup is already at that footprint. The lockup then retreats to its final hero size over 1.35s. At 1440 × 900 the real lockup handoff is ~939px wide and settles at 384px; at 390 × 844 it is ~229px and settles at 200px.
+- The final lockup centre is exactly `(720, 450)` at 1440 × 900 and `(195, 422)` at 390 × 844. Once settled it drifts up and down by up to 8px on a slow 7s loop; that float pauses during the film and is disabled under reduced motion.
 - The navigation, atmospheric orbit/glow and the three hero copy groups reveal on a stagger while the lockup settles. The headline receives programmatic focus at the end so assistive technology lands on the page content.
 - The film locks page scrolling and makes the header, main content and footer inert. The scrollbar gutter is reserved so the page does not jump when scroll is restored.
 
@@ -328,7 +328,7 @@ The `qa:intro` lifecycle checks reported:
 - automatic playback: `muted`, `playsInline`, no loop, full 7.917s media duration
 - page scroll locked and header/main/footer/skip-link inert during the film
 - real lockup handoff at the film's measured footprint on desktop and mobile
-- desktop settle to `(720, 450)` at 280px; mobile settle to `(195, 422)` at 160px
+- desktop settle to `(720, 450)` at 384px; mobile settle to `(195, 422)` at 200px
 - session replay suppressed after completion
 - skip, autoplay/file failure fallback and reduced-motion bypass all reach the settled hero
 - zero page errors
@@ -337,8 +337,8 @@ Axe reported no WCAG A/AA violations at desktop, tablet, mobile, with the mobile
 
 The final local Lighthouse runs against the production build reported:
 
-- **Desktop** (settled hero via `?intro=0`) — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.7s, CLS 0, TBT 0ms
-- **Mobile** — Performance **94** on the final loaded-host run (LCP 3.1s, CLS 0, TBT 60ms); the first-visit film measured **93** (LCP 3.2s, TBT 70ms). This heavily loaded review host has fluctuated between roughly **92–96** across reruns. The LCP element is the hero lockup image, which is pre-sized to 384/768px WebP and explicitly preloaded; the film itself does not add an LCP penalty. Accessibility, best practices and SEO are **100** on both the settled hero and the film overlay.
+- **Desktop** (settled hero via `?intro=0`) — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.8s, CLS 0, TBT 0ms
+- **Mobile** — Performance **94** on the final loaded-host run (LCP 3.2s, CLS 0, TBT 50ms); the first-visit film measured **91** on the latest loaded-host pass (it measured 93 earlier; LCP 3.2s, TBT 170ms). This heavily loaded review host has fluctuated between roughly **91–96** across reruns. The LCP element is the hero lockup image, which is pre-sized to 384/768px WebP and explicitly preloaded; the film itself does not add an LCP penalty. Accessibility, best practices and SEO are **100** on both the settled hero and the film overlay.
 
 The mobile performance variance tracks host CPU/network load; the functional suites are deterministic and green. The desktop settled composition is the clean 100 across all four categories.
 
@@ -359,7 +359,7 @@ The project is set up for Vercel or any Node host:
 - The opening film's final lockup is matched by a real transparent image, not a video still. The video fades over that image, and the image then retreats into the hero. The film's small platform watermark is masked without altering the lockup.
 - The film locks scrolling and marks the page inert for its duration, then restores scroll, focus and layout without a gutter jump.
 - The nav is edge-aligned rather than a contained pill, keeping the brand mark and the page gutters aligned.
-- The Tickets nav item is a compact outlined control with a violet status dot; all other nav items are quiet text.
+- The Tickets nav item is quiet text with a violet status dot; the hero and header deliberately avoid boxes around text.
 - The event poster is a real designed object in the page, not a generic card grid. With no poster asset it renders as a clearly marked placeholder composition; adding `poster` swaps in the official artwork.
 - The mobile menu is a full-screen dialog with a focus trap, Escape handling, body scroll lock and focus restoration. Its index is now `005`, with Instagram between Artists and Tickets.
 - The Instagram entry uses a local thin-line glyph, not a Lucide brand icon. When the profile URL is empty it is still a useful anchor to `#instagram`; once configured it becomes an external new-tab link.

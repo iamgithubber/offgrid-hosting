@@ -1,5 +1,4 @@
 import { BrandFullLogo } from "@/components/brand/Logo";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { OrbitGlyph } from "@/components/ui/OrbitGlyph";
 
 /**
@@ -34,7 +33,9 @@ export function Hero() {
 
       <div className="hero-logo-frame">
         <div data-hero-logo className="hero-logo">
-          <BrandFullLogo className="hero-logo__image" priority />
+          <div className="hero-logo__float">
+            <BrandFullLogo className="hero-logo__image" priority />
+          </div>
         </div>
       </div>
 
@@ -56,7 +57,12 @@ export function Hero() {
           data-hero-intro="4"
           className="mt-6 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8"
         >
-          <ButtonLink href="#events">Explore events</ButtonLink>
+          <a href="#events" className="hero-cta label group">
+            <span>Explore events</span>
+            <span className="hero-cta__arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
           <span className="label inline-flex items-center gap-3 text-ash">
             Scroll to explore
             <span className="relative block h-px w-10 bg-line-strong" aria-hidden="true">

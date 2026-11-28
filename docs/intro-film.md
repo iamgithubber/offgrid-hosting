@@ -96,7 +96,9 @@ npm run qa:intro
 
 The permanent real lockup is the full transparent image at `data-hero-logo`, centred at `50% / 50svh`:
 
-- 1440 × 900: 280px wide, centre `(720, 450)`
-- 390 × 844: 160px wide, centre `(195, 422)`
+- 1440 × 900: 384px wide, centre `(720, 450)`
+- 390 × 844: 200px wide, centre `(195, 422)`
+
+After the handoff, the settled logo drifts up and down by up to 8px on a 7s loop. The float is paused while the opening film is active and disabled under `prefers-reduced-motion`.
 
 The full lockup contains the OFFGRID / NATION wordmark, so the hero does not repeat it. The title/support/CTA sit below, with the page's 50svh logo centre preserved.
