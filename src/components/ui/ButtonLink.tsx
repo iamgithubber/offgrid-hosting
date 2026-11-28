@@ -8,6 +8,8 @@ type ButtonLinkProps = {
   variant?: "solid" | "outline" | "quiet";
   className?: string;
   ariaLabel?: string;
+  /** Defaults to the house arrow; use ↗ for external destinations. */
+  trailing?: ReactNode;
 };
 
 const styles = {
@@ -22,6 +24,7 @@ export function ButtonLink({
   variant = "solid",
   className,
   ariaLabel,
+  trailing = "→",
 }: ButtonLinkProps) {
   const classes = cn(
     "group inline-flex min-h-12 items-center justify-center gap-3 font-mono text-label tracking-[0.18em] uppercase",
@@ -38,7 +41,7 @@ export function ButtonLink({
         aria-hidden="true"
         className="transition-transform duration-300 group-hover:translate-x-1"
       >
-        →
+        {trailing}
       </span>
     </>
   );

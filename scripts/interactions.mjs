@@ -39,6 +39,18 @@ try {
   });
   console.log("FOCUS TRAPPED AFTER 9 TABS", trapped);
 
+  const instagramMenu = await page.evaluate(() => {
+    const anchor = Array.from(document.querySelectorAll("#site-menu nav a")).find(
+      (item) => /Instagram/i.test(item.textContent ?? ""),
+    );
+    return {
+      href: anchor?.getAttribute("href") ?? null,
+      target: anchor?.getAttribute("target") ?? null,
+      indexLabel: document.querySelector("#site-menu .label")?.textContent?.trim(),
+    };
+  });
+  console.log("INSTAGRAM MENU ENTRY", instagramMenu);
+
   await page.keyboard.press("Escape");
   await page.waitForTimeout(350);
   await report(page, "MENU CLOSED VIA ESC");
@@ -60,6 +72,19 @@ try {
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(300);
+  await trigger.click();
+  await page.waitForTimeout(300);
+  await page.getByRole("link", { name: /Instagram/ }).click();
+  await page.waitForTimeout(1600);
+  const instagramTop = await page.evaluate(() => {
+    const el = document.getElementById("instagram");
+    return el ? Math.round(el.getBoundingClientRect().top) : null;
+  });
+  console.log("AFTER INSTAGRAM LINK", { instagramTop });
+  await report(page, "AFTER INSTAGRAM LINK STATE");
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
   await page
     .getByRole("link", { name: /^Tickets$/ })
     .first()
@@ -75,6 +100,14 @@ try {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await desktop.goto(BASE, { waitUntil: "networkidle" });
   await desktop.evaluate(() => document.fonts.ready);
+  const desktopInstagram = await desktop.evaluate(() => {
+    const anchor = document.querySelector('a[aria-label*="Instagram"]');
+    return {
+      href: anchor?.getAttribute("href") ?? null,
+      target: anchor?.getAttribute("target") ?? null,
+    };
+  });
+  console.log("INSTAGRAM NAV", desktopInstagram);
   await desktop.getByRole("link", { name: /Explore events/i }).click();
   await desktop.waitForTimeout(1800);
   const eventsTop = await desktop.evaluate(() => {
@@ -109,6 +142,7 @@ try {
     return {
       fallbackDisplay: fallback ? getComputedStyle(fallback).display : null,
       pin: Boolean(document.querySelector(".pin-spacer")),
+      signalDisplay: getComputedStyle(document.querySelector(".living-signal")).display,
       h1Visible: Boolean(document.querySelector("h1")?.getBoundingClientRect().height),
     };
   });

@@ -99,7 +99,7 @@ const structuredData = {
       url: siteConfig.siteUrl,
       logo: `${siteConfig.siteUrl}/brand/offgrid-logo.png`,
       description: siteConfig.description,
-      ...(siteConfig.instagramUrl ? { sameAs: [siteConfig.instagramUrl] } : {}),
+      ...(siteConfig.instagram.url ? { sameAs: [siteConfig.instagram.url] } : {}),
     },
     {
       "@type": "WebSite",

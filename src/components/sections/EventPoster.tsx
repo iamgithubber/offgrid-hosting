@@ -1,12 +1,17 @@
 import Image from "next/image";
 import { BrandMark } from "@/components/brand/Logo";
 import type { OffgridEvent } from "@/data/events";
-import { getEventDate, isPlaceholderEvent } from "@/data/events";
+import {
+  EVENT_STATES,
+  getEventDate,
+  getEventVenue,
+  isEventAnnounced,
+} from "@/data/events";
 
 export function EventPoster({ event }: { event: OffgridEvent }) {
-  const isPlaceholder = isPlaceholderEvent(event);
+  const announced = isEventAnnounced(event);
   const posterDate = getEventDate(event);
-  const posterLocation = [event.venue, event.city].filter(Boolean).join(", ") || "TBA";
+  const posterLocation = getEventVenue(event);
 
   return (
     <figure data-reveal className="mx-auto w-full max-w-[30rem] lg:mx-0 lg:max-w-none">
@@ -108,7 +113,7 @@ export function EventPoster({ event }: { event: OffgridEvent }) {
               {event.edition}
             </p>
             <p className="label mt-2 text-ash">
-              {isPlaceholder ? "Transmission TBA" : event.title}
+              {announced ? event.title : EVENT_STATES.date}
             </p>
           </div>
 
@@ -116,7 +121,7 @@ export function EventPoster({ event }: { event: OffgridEvent }) {
             <div className="mb-3 h-px w-full bg-line sm:mb-4" aria-hidden="true" />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span className="label text-ash">Date / {posterDate}</span>
-              <span className="label text-ash">Location / {posterLocation}</span>
+              <span className="label text-ash">Venue / {posterLocation}</span>
             </div>
             <div className="mt-4 flex items-end justify-between gap-4 sm:mt-5">
               <div className="poster-barcode h-7 w-2/3 opacity-40" aria-hidden="true" />

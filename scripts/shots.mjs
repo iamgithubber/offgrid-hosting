@@ -63,20 +63,23 @@ async function shootDesktop() {
     ["sound", "desktop-02-sound"],
     ["about", "desktop-03-about"],
     ["artists", "desktop-04-artists"],
+    ["instagram", "desktop-05-instagram"],
   ]) {
     await scrollToSection(page, id);
     await shot(page, name);
-  }
 
-  await page.evaluate(() => window.scrollBy({ top: 680, behavior: "instant" }));
-  await page.waitForTimeout(400);
-  await shot(page, "desktop-03b-about-plates");
+    if (id === "about") {
+      await page.evaluate(() => window.scrollBy({ top: 680, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      await shot(page, "desktop-03b-about-plates");
+    }
+  }
 
   await page.evaluate(() => {
     window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
   });
-  await page.waitForTimeout(500);
-  await shot(page, "desktop-05-cta-footer");
+  await page.waitForTimeout(1800);
+  await shot(page, "desktop-06-cta-footer");
 
   const info = await page.evaluate(() => {
     const anchors = Array.from(document.querySelectorAll('a[href^="#"]'));
@@ -125,20 +128,26 @@ async function shootMobile() {
     ["sound", "mobile-03-sound", 120],
     ["about", "mobile-04-about", 120],
     ["artists", "mobile-05-artists", 120],
+    ["instagram", "mobile-06-instagram", 120],
   ]) {
     await scrollToSection(page, id, offset);
     await shot(page, name);
   }
 
-  await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
+  await page.evaluate(() => {
+    const details = document.querySelector("#events dl");
+    if (!details) return;
+    const top = details.getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({ top, behavior: "instant" });
+  });
   await page.waitForTimeout(500);
-  await shot(page, "mobile-06-events-details");
+  await shot(page, "mobile-07-events-details");
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: /menu/i }).click();
   await page.waitForTimeout(350);
-  await shot(page, "mobile-07-menu");
+  await shot(page, "mobile-08-menu");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(250);
 
@@ -167,9 +176,13 @@ async function shootReduced() {
   await shot(page, "desktop-reduced-motion");
   const hasPin = await page.evaluate(() => {
     const hero = document.querySelector("[data-hero-inner]");
-    return hero?.parentElement?.classList.contains("pin-spacer") ?? false;
+    const signal = document.querySelector(".living-signal");
+    return {
+      pin: hero?.parentElement?.classList.contains("pin-spacer") ?? false,
+      signalDisplay: signal ? getComputedStyle(signal).display : null,
+    };
   });
-  console.log("REDUCED MOTION PIN", hasPin);
+  console.log("REDUCED MOTION", hasPin);
   await page.close();
 }
 

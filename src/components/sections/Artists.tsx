@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { artists, type Artist } from "@/data/artists";
-import { siteConfig } from "@/data/site";
+import { hasInstagramProfile, instagramHref } from "@/data/site";
 
 function ArtistRow({ artist, index }: { artist: Artist; index: number }) {
   const content = (
@@ -63,8 +63,6 @@ function ArtistRow({ artist, index }: { artist: Artist; index: number }) {
 }
 
 export function Artists() {
-  const hasInstagram = Boolean(siteConfig.instagramUrl);
-
   return (
     <section
       id="artists"
@@ -129,9 +127,9 @@ export function Artists() {
                   </div>
                 </dl>
 
-                {hasInstagram ? (
+                {hasInstagramProfile ? (
                   <a
-                    href={siteConfig.instagramUrl}
+                    href={instagramHref}
                     target="_blank"
                     rel="me noopener noreferrer"
                     className="label mt-6 inline-flex min-h-11 w-fit items-center gap-2 text-bone transition-colors hover:text-violet-light"

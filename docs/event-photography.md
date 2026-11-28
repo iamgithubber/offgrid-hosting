@@ -48,4 +48,8 @@ Use the optional `image` on an entry in `src/data/artists.ts`:
 image: { src: "/images/artists/name.jpg", alt: "Artist Name behind the decks" },
 ```
 
+### Instagram preview posts
+
+Selected real posts live in `src/data/instagram.ts`. Add the image under `public/images/instagram/`, set its required `alt`, and link to the real post URL. See [`instagram.md`](instagram.md).
+
 Never replace the placeholders with invented photography or fake event documentation.

@@ -1,0 +1,79 @@
+import { chromium } from "playwright";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const WIDTHS = [320, 375, 768, 980, 1024, 1280, 1440];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const failures = [];
+
+try {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(500);
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(450);
+
+    const data = await page.evaluate(async () => {
+      const events = document.getElementById("events");
+      window.scrollTo({ top: events.offsetTop - 80, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 900));
+
+      const eventsShell = events.querySelector(".shell");
+      const eventsStyle = getComputedStyle(eventsShell);
+      const eventsContentRight =
+        eventsShell.getBoundingClientRect().right - parseFloat(eventsStyle.paddingRight);
+      const marker = document
+        .querySelector(".living-signal__marker")
+        ?.getBoundingClientRect();
+
+      const instagram = document.getElementById("instagram");
+      window.scrollTo({ top: instagram.offsetTop - 80, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      const heading = instagram.querySelector("h2");
+      const grid = instagram.querySelector(".gap-px");
+      const nav = document.querySelector('nav[aria-label="Primary"]');
+      const navInstagram = document.querySelector('a[aria-label*="Instagram"]');
+
+      return {
+        width: innerWidth,
+        pageOverflow: document.documentElement.scrollWidth - innerWidth,
+        instagramOverflow: instagram.scrollWidth - instagram.clientWidth,
+        headingWidth: heading ? Math.round(heading.getBoundingClientRect().width) : null,
+        headingScrollWidth: heading?.scrollWidth ?? null,
+        gridWidth: grid ? Math.round(grid.getBoundingClientRect().width) : null,
+        markerLeft: marker ? Math.round(marker.left) : null,
+        eventsContentRight: Math.round(eventsContentRight),
+        gutterSafe: marker ? marker.left >= eventsContentRight : null,
+        desktopNav:
+          nav && getComputedStyle(nav).display !== "none" ? "visible" : "hidden",
+        navInstagramVisible: navInstagram ? Boolean(navInstagram.offsetParent) : false,
+      };
+    });
+
+    console.log(JSON.stringify(data));
+    if (data.pageOverflow !== 0)
+      failures.push(`${width}px page overflow ${data.pageOverflow}`);
+    if (data.instagramOverflow !== 0)
+      failures.push(`${width}px Instagram overflow ${data.instagramOverflow}`);
+    if (!data.gutterSafe) failures.push(`${width}px signal outside gutter`);
+    if (width >= 1024 && data.desktopNav !== "visible")
+      failures.push(`${width}px desktop nav hidden`);
+    if (width < 1024 && data.desktopNav !== "hidden")
+      failures.push(`${width}px desktop nav visible`);
+  }
+
+  if (failures.length > 0) {
+    console.log(`\nFAIL\n${failures.join("\n")}`);
+    process.exitCode = 1;
+  } else {
+    console.log(
+      `\nPASS — ${WIDTHS.length} widths clean: no overflow, signal in gutter, nav breakpoint correct.`,
+    );
+  }
+} finally {
+  await page.close();
+  await browser.close();
+}

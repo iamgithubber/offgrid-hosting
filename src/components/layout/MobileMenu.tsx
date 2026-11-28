@@ -3,16 +3,31 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
-import { siteConfig } from "@/data/site";
+import { InstagramGlyph } from "@/components/ui/InstagramGlyph";
+import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
 
 type MobileMenuProps = {
   open: boolean;
   onClose: () => void;
 };
 
-const menuLinks = [
+type MenuLink = {
+  label: string;
+  href: string;
+  external?: boolean;
+  ticket?: boolean;
+  instagram?: boolean;
+};
+
+const menuLinks: MenuLink[] = [
   ...siteConfig.navLinks,
-  { label: "Tickets", href: siteConfig.ticketHref },
+  {
+    label: "Instagram",
+    href: instagramHref,
+    external: hasInstagramProfile,
+    instagram: true,
+  },
+  { label: "Tickets", href: siteConfig.ticketHref, ticket: true },
 ];
 
 function focusDestination(href: string) {
@@ -127,23 +142,30 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           aria-label="Mobile"
           className="flex flex-1 flex-col justify-center px-[var(--page-x)] py-10"
         >
-          <p className="label mb-6 text-ash">INDEX / 004</p>
+          <p className="label mb-6 text-ash">INDEX / 005</p>
           <ul>
             {menuLinks.map((link, index) => {
-              const isTicket = link.href === siteConfig.ticketHref;
+              const isTicket = Boolean(link.ticket);
 
               return (
                 <li key={link.href} className="border-t border-line last:border-b">
                   <a
                     href={link.href}
+                    {...(link.external
+                      ? { target: "_blank", rel: "me noopener noreferrer" }
+                      : {})}
                     onClick={() => {
                       onClose();
-                      focusDestination(link.href);
+                      if (!link.external) focusDestination(link.href);
                     }}
                     className="group flex min-h-16 items-center justify-between gap-6 py-4"
                   >
-                    <span className="display text-[clamp(2rem,8vw,3rem)] text-bone transition-colors group-hover:text-violet-light">
+                    <span className="display flex items-center gap-3 text-[clamp(2rem,8vw,3rem)] text-bone transition-colors group-hover:text-violet-light">
+                      {link.instagram ? <InstagramGlyph size={22} /> : null}
                       {link.label}
+                      {link.external ? (
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      ) : null}
                     </span>
                     <span className="flex items-center gap-4">
                       {isTicket ? (
@@ -167,16 +189,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           <div className="flex flex-col gap-4 border-t border-line pt-6 text-ash">
             <p className="label">{siteConfig.editionLabel}</p>
             <p className="label text-ash">FIND US OUTSIDE THE ORDINARY.</p>
-            {siteConfig.instagramUrl ? (
-              <a
-                href={siteConfig.instagramUrl}
-                target="_blank"
-                rel="me noopener noreferrer"
-                className="label inline-flex min-h-11 w-fit items-center text-bone transition-colors hover:text-violet-light"
-              >
-                INSTAGRAM ↗
-              </a>
-            ) : null}
           </div>
         </div>
       </div>

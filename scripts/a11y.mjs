@@ -14,7 +14,7 @@ async function run(name, viewport, openMenu = false) {
   await page.waitForTimeout(400);
   await page.evaluate(async () => {
     const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    for (const id of ["events", "sound", "about", "artists"]) {
+    for (const id of ["events", "sound", "about", "artists", "instagram"]) {
       const section = document.getElementById(id);
       if (!section) continue;
       window.scrollTo({ top: section.offsetTop - 90, behavior: "instant" });

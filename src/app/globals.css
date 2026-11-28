@@ -506,3 +506,235 @@
 [data-menu-panel] {
   animation: menu-in 280ms ease both;
 }
+
+/* ------------------------------------------------------------------
+   Transmission states
+   ------------------------------------------------------------------ */
+.transmission-indicator {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.transmission-indicator__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+}
+
+.transmission-indicator__core {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-violet);
+  box-shadow: 0 0 12px rgb(139 61 255 / 0.7);
+  animation: signal-pulse 3.6s ease-in-out infinite;
+}
+
+.transmission-indicator[data-live="true"] .transmission-indicator__ring {
+  border-color: rgb(139 61 255 / 0.45);
+}
+
+.transmission-indicator[data-live="true"] .transmission-indicator__core {
+  background: var(--color-bone);
+}
+
+/* ------------------------------------------------------------------
+   Living signal
+   The crest beacon lives in the right page gutter so it can never
+   obstruct copy, controls or interactive elements.
+   ------------------------------------------------------------------ */
+.living-signal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.living-signal__axis {
+  position: fixed;
+  top: 23vh;
+  right: calc(var(--page-x) / 2);
+  width: 1px;
+  height: 54vh;
+  transform: translateX(50%);
+}
+
+.living-signal__line {
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-line-strong) 12%,
+    var(--color-line) 70%,
+    transparent
+  );
+}
+
+.living-signal__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  transform: scaleY(0);
+  transform-origin: top;
+  opacity: 0.45;
+  background: linear-gradient(
+    to bottom,
+    rgb(139 61 255 / 0.55),
+    var(--color-violet) 70%,
+    transparent
+  );
+}
+
+.living-signal__tick {
+  position: absolute;
+  left: 50%;
+  width: 5px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--color-line-strong);
+  opacity: 0.55;
+  transition:
+    background-color 300ms ease,
+    opacity 300ms ease;
+}
+
+.living-signal__tick.is-active {
+  background: var(--color-violet-light);
+  opacity: 1;
+  box-shadow: 0 0 10px rgb(139 61 255 / 0.35);
+}
+
+.living-signal__label {
+  position: absolute;
+  top: -2.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+  opacity: 0.5;
+}
+
+.living-signal__marker {
+  position: fixed;
+  top: 23vh;
+  right: calc(var(--page-x) / 2);
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.living-signal__orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-bone);
+}
+
+.living-signal__orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: signal-orbit 34s linear infinite;
+}
+
+.living-signal__mark {
+  position: relative;
+  z-index: 2;
+  width: 70%;
+  height: auto;
+}
+
+.living-signal__pulse {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--color-violet);
+  box-shadow: 0 0 12px rgb(139 61 255 / 0.8);
+  animation: signal-pulse 4.6s ease-in-out infinite;
+}
+
+@keyframes signal-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@media (max-width: 767px) {
+  .living-signal__axis {
+    top: 24vh;
+    height: 48vh;
+  }
+
+  .living-signal__marker {
+    top: 24vh;
+    width: 18px;
+    height: 18px;
+  }
+
+  .living-signal__tick {
+    width: 4px;
+  }
+
+  .living-signal__label {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .living-signal__axis {
+    top: 24vh;
+    height: 50vh;
+  }
+
+  .living-signal__marker {
+    top: 24vh;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-signal {
+    display: none;
+  }
+}
+
+/* The long unbroken word in this chapter needs a lower fluid floor than
+   the shorter section headlines at 320px. */
+.instagram-title {
+  font-size: clamp(2rem, 7vw, 4.85rem);
+}

@@ -1,8 +1,7 @@
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
-import { siteConfig } from "@/data/site";
+import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
 
 export function Footer() {
-  const hasInstagram = Boolean(siteConfig.instagramUrl);
   const hasContact = Boolean(siteConfig.contactEmail);
 
   return (
@@ -29,9 +28,9 @@ export function Footer() {
               Events
             </a>
 
-            {hasInstagram ? (
+            {hasInstagramProfile ? (
               <a
-                href={siteConfig.instagramUrl}
+                href={instagramHref}
                 target="_blank"
                 rel="me noopener noreferrer"
                 className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"

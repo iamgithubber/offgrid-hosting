@@ -1,33 +1,42 @@
 import { EventPoster } from "@/components/sections/EventPoster";
+import { EventCountdown } from "@/components/ui/EventCountdown";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { TicketAction } from "@/components/ui/TicketAction";
-import { getEventDate, isPlaceholderEvent, nextEvent } from "@/data/events";
-
-const TBA = "To be announced";
+import { TransmissionIndicator } from "@/components/ui/TransmissionIndicator";
+import { siteConfig } from "@/data/site";
+import {
+  EVENT_STATES,
+  getEventArtists,
+  getEventDate,
+  getEventEntry,
+  getEventGenres,
+  getEventTime,
+  getEventVenue,
+  hasConfirmedEventDate,
+  isEventAnnounced,
+  nextEvent,
+} from "@/data/events";
 
 export function NextEvent() {
   const event = nextEvent;
-  const isPlaceholder = isPlaceholderEvent(event);
+  const announced = isEventAnnounced(event);
+  const hasDate = hasConfirmedEventDate(event);
 
   const date = getEventDate(event);
-  const time =
-    [event.doors ? `Doors ${event.doors}` : null, event.startTime]
-      .filter(Boolean)
-      .join(" / ") || TBA;
-  const location = [event.venue, event.city].filter(Boolean).join(", ") || TBA;
-  const lineup = event.artists.length
-    ? event.artists.map((artist) => artist.name).join(" / ")
-    : TBA;
-  const sound = event.genres.length ? event.genres.join(" / ") : TBA;
-  const entry = event.price ?? TBA;
+  const time = getEventTime(event);
+  const venue = getEventVenue(event);
+  const lineup = getEventArtists(event);
+  const sound = getEventGenres(event);
+  const entry = getEventEntry(event);
+  const eventInstagramUrl = event.instagramUrl ?? siteConfig.instagram.url;
 
   const details = [
-    { label: "Date", value: date },
-    { label: "Time", value: time },
-    { label: "Location", value: location },
-    { label: "Line-up", value: lineup },
-    { label: "Sound", value: sound },
-    { label: "Entry", value: entry },
+    { label: "Date", value: date, pending: !hasDate, reveal: hasDate },
+    { label: "Time", value: time, pending: !hasDate },
+    { label: "Venue", value: venue, pending: venue === EVENT_STATES.venue },
+    { label: "Line-up", value: lineup, pending: event.artists.length === 0 },
+    { label: "Sound", value: sound, pending: event.genres.length === 0 },
+    { label: "Entry", value: entry, pending: entry === EVENT_STATES.tickets },
   ];
 
   return (
@@ -39,10 +48,10 @@ export function NextEvent() {
       <div className="shell section-pad">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionLabel index="01">Transmission</SectionLabel>
-          <p className="label text-ash">
-            Edition {event.edition} /{" "}
-            {isPlaceholder ? "Announcement pending" : "Confirmed"}
-          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <TransmissionIndicator live={announced} />
+            <p className="label text-ash">EDITION {event.edition}</p>
+          </div>
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-6">
@@ -77,9 +86,9 @@ export function NextEvent() {
                 aria-hidden="true"
               />
               <p className="label text-ash">
-                {isPlaceholder
-                  ? "Placeholder edition / Details pending"
-                  : "Confirmed edition"}
+                {announced
+                  ? "Confirmed edition / Signal live"
+                  : "Placeholder edition / Details unconfirmed"}
               </p>
             </div>
 
@@ -88,27 +97,27 @@ export function NextEvent() {
             </h3>
             <p className="mt-4 max-w-md text-ash" data-reveal>
               {event.subtitle}
-              {isPlaceholder
-                ? " Date, venue and line-up will appear here when confirmed."
-                : null}
+              {announced
+                ? " Details below update directly from the event configuration."
+                : " Date, venue, line-up and entry remain labelled until real information is configured."}
             </p>
 
-            <dl className="mt-10 border-t border-line" data-reveal>
-              {details.map((row) => {
-                const pending = row.value === TBA;
+            {event.startsAt ? <EventCountdown startsAt={event.startsAt} /> : null}
 
-                return (
-                  <div
-                    key={row.label}
-                    className="grid grid-cols-[6.5rem_1fr] items-baseline gap-4 border-b border-line py-4 md:grid-cols-[9rem_1fr]"
-                  >
-                    <dt className="label text-ash">{row.label}</dt>
-                    <dd className={pending ? "text-sm text-ash" : "text-bone"}>
-                      {row.value}
-                    </dd>
-                  </div>
-                );
-              })}
+            <dl className="mt-10 border-t border-line" data-reveal>
+              {details.map((row) => (
+                <div
+                  key={row.label}
+                  data-reveal={row.reveal ? "" : undefined}
+                  data-reveal-delay={row.reveal ? "0.08" : undefined}
+                  className="grid grid-cols-[6.5rem_1fr] items-baseline gap-4 border-b border-line py-4 md:grid-cols-[9rem_1fr]"
+                >
+                  <dt className="label text-ash">{row.label}</dt>
+                  <dd className={row.pending ? "text-sm text-ash" : "text-bone"}>
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
 
             <div
@@ -118,18 +127,27 @@ export function NextEvent() {
               className="mt-8 scroll-mt-32"
               data-reveal
             >
-              <TicketAction
-                ticketUrl={event.ticketUrl}
-                price={event.price}
-                isPlaceholder={isPlaceholder}
-              />
+              <TicketAction event={event} />
             </div>
 
-            <p className="label mt-5 text-ash">
-              {isPlaceholder
-                ? "All details shown are labelled placeholders until confirmed."
-                : `Edition ${event.edition} / Offgrid Nation`}
-            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="label text-ash">
+                {announced
+                  ? `Edition ${event.edition} / Offgrid Nation`
+                  : "All unconfirmed details are labelled. Nothing is implied."}
+              </p>
+
+              {eventInstagramUrl ? (
+                <a
+                  href={eventInstagramUrl}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="label inline-flex min-h-11 items-center gap-2 text-ash transition-colors hover:text-violet-light"
+                >
+                  Edition signal <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

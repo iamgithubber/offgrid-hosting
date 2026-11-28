@@ -1,9 +1,11 @@
 import { BrandMark } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { getEventStatusLabel, nextEvent } from "@/data/events";
 
 export function FinalCta() {
   return (
     <section
+      id="invitation"
       aria-labelledby="cta-title"
       className="relative overflow-hidden border-t border-line"
     >
@@ -15,7 +17,7 @@ export function FinalCta() {
       <div className="shell section-pad relative z-10 flex flex-col items-center text-center">
         <div data-reveal className="relative flex flex-col items-center">
           <p className="label flex items-center justify-center gap-2 text-ash">
-            <span>05</span>
+            <span>06</span>
             <span className="section-label__slash" aria-hidden="true">
               /
             </span>
@@ -35,10 +37,15 @@ export function FinalCta() {
               className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet"
               aria-hidden="true"
             />
-            <BrandMark
-              className="h-16 w-auto md:h-20"
-              sizes="(max-width: 767px) 140px, 180px"
-            />
+            <span
+              data-signal-target
+              className="relative z-10 inline-flex items-center justify-center"
+            >
+              <BrandMark
+                className="h-16 w-auto md:h-20"
+                sizes="(max-width: 767px) 140px, 180px"
+              />
+            </span>
           </div>
         </div>
 
@@ -59,7 +66,7 @@ export function FinalCta() {
         </div>
 
         <p data-reveal className="label mt-14 text-ash">
-          Edition 001 / Announcement pending
+          Edition {nextEvent.edition} / {getEventStatusLabel(nextEvent)}
         </p>
       </div>
     </section>

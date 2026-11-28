@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
 import { MobileMenu } from "@/components/layout/MobileMenu";
-import { siteConfig } from "@/data/site";
+import { InstagramGlyph } from "@/components/ui/InstagramGlyph";
+import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
@@ -78,6 +79,22 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+
+            <a
+              href={instagramHref}
+              {...(hasInstagramProfile
+                ? { target: "_blank", rel: "me noopener noreferrer" }
+                : {})}
+              aria-label={
+                hasInstagramProfile
+                  ? "OFFGRID NATION on Instagram (opens in a new tab)"
+                  : "Instagram — view the transmission section"
+              }
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-ash transition-colors duration-300 hover:text-violet-light"
+            >
+              <InstagramGlyph size={16} />
+            </a>
+
             <a
               href={siteConfig.ticketHref}
               className="label group inline-flex min-h-11 items-center gap-2.5 border border-line-strong px-4 text-bone transition-colors duration-300 hover:border-violet hover:text-violet-light"
