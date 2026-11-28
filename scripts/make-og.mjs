@@ -1,6 +1,7 @@
 /**
- * Regenerates the Open Graph image from the actual hero at the moment the
- * crest lands. Run the dev server first: `npm run dev` then `npm run og`.
+ * Regenerates the Open Graph image from the settled hero. The film is
+ * bypassed so the capture is the permanent, centred composition rather than
+ * the intro overlay. Run the dev server first: `npm run dev` then `npm run og`.
  */
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -17,20 +18,18 @@ try {
     deviceScaleFactor: 1,
   });
 
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}?intro=0`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
     content: "nextjs-portal { display: none !important; }",
   });
-  await page.waitForTimeout(600);
-  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
   await page.waitForTimeout(1400);
 
   await page.screenshot({ path: sourceImage });
   await browser.close();
 
   await sharp(sourceImage)
-    .extract({ left: 120, top: 150, width: 1200, height: 630 })
+    .extract({ left: 120, top: 270, width: 1200, height: 630 })
     .jpeg({ quality: 88, mozjpeg: true })
     .toFile("public/brand/og.jpg");
 

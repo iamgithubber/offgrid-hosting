@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const QA_URL = `${BASE}${BASE.includes("?") ? "&" : "?"}intro=0`;
 const browser = await chromium.launch();
 const checks = [];
 const check = (label, condition, detail = "") =>
@@ -10,7 +11,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(700);
 
@@ -137,7 +138,7 @@ try {
   check("trajectory retires at invitation", final.fadeAllZero);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await mobile.goto(BASE, { waitUntil: "networkidle" });
+  await mobile.goto(QA_URL, { waitUntil: "networkidle" });
   await mobile.evaluate(() => document.fonts.ready);
   await mobile.waitForTimeout(500);
   await mobile.evaluate(() => document.getElementById("menu-trigger")?.click());
@@ -190,7 +191,7 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await reduced.goto(BASE, { waitUntil: "networkidle" });
+  await reduced.goto(QA_URL, { waitUntil: "networkidle" });
   await reduced.waitForTimeout(400);
   const reducedState = await reduced.evaluate(() => ({
     display: getComputedStyle(document.querySelector(".living-signal")).display,

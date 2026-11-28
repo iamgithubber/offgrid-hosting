@@ -1,13 +1,14 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const QA_URL = `${BASE}${BASE.includes("?") ? "&" : "?"}intro=0`;
 const WIDTHS = [320, 375, 768, 980, 1024, 1280, 1440];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const failures = [];
 
 try {
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
 

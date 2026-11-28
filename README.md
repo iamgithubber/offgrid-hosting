@@ -1,6 +1,6 @@
 # OFFGRID NATION
 
-A black-first, single-page website for an underground electronic music movement. The signature interaction is a single OFFGRID crest that leaves the navbar as you scroll, becomes the hero centrepiece, then returns to the navbar as the EVENTS section arrives. From there, a persistent living signal carries the same crest through Event, Sound, People / Archive, Artists and Instagram in the page gutter, before converging into the final emblem.
+A black-first, single-page website for an underground electronic music movement. It opens with a full-screen OFFGRID NATION logo film, then hands the exact final lockup into the permanent centre of the hero. From there, a persistent living signal carries the crest through Event, Sound, People / Archive, Artists and Instagram in the page gutter, before converging into the final emblem.
 
 Built with Next.js App Router, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger and a small amount of Lucide iconography. The Instagram glyph is a local thin-line SVG because the installed Lucide major no longer ships brand marks. No stock photography, fake artists, invented event details or fake ticket availability.
 
@@ -39,10 +39,10 @@ The site is honest about the information that was not supplied:
 The provided tribal-futuristic crest is the source of truth. The untouched master lives at `assets/brand/offgrid-logo-master.png`. The site never redraws, recolours or distorts it; it uses faithful crops with the black background lifted into alpha.
 
 - The navbar uses the crest plus the original OFFGRID / NATION wordmark.
-- The scroll journey moves the crest only. The wordmark fades out and returns with it.
-- The living signal reuses the same crest asset. Only its orbit geometry is new SVG; no second logo, redraw or recolour has been introduced.
-- The full lockup is retained for the Organization JSON-LD reference.
-- See [`docs/brand-assets.md`](docs/brand-assets.md) for asset details and regeneration.
+- The opening film hands off to the full transparent lockup (`offgrid-logo.png`) at the exact centre of the hero. That lockup is a separate real DOM image from first paint, not a video frame.
+- The living signal reuses the crest asset. Only its orbit geometry is new SVG; no second logo, redraw or recolour has been introduced.
+- The full lockup is also the Organization JSON-LD reference.
+- See [`docs/brand-assets.md`](docs/brand-assets.md) and [`docs/intro-film.md`](docs/intro-film.md) for asset and handoff details.
 
 If the master artwork is ever replaced, update the crop script and rerun:
 
@@ -204,15 +204,38 @@ With the site running locally:
 npm run og
 ```
 
-This navigates the real hero to the point where the crest lands and crops a 1200 × 630 JPEG into `public/brand/og.jpg`. Regenerate it after changing the hero. Set `BASE_URL` if the site is not on port 3000.
+This bypasses the opening film with `?intro=0`, captures the settled hero and crops a 1200 × 630 JPEG into `public/brand/og.jpg`. Regenerate it after changing the hero. Set `BASE_URL` if the site is not on port 3000.
 
-## The logo journey
+## The cinematic opening
 
-- The hero chapter uses a single crest element in the fixed navbar stage. There is no second hero logo hidden and swapped in.
-- GSAP ScrollTrigger pins a 100svh hero for roughly 0.9 viewport heights on desktop and 0.62 on mobile. The crest travels from the navbar slot to the measured hero crest target, holds while the orbital chart resolves, then contracts back into the navbar. The wordmark fades out on departure and back in on return.
-- Pin positions are measured from untransformed layout boxes, re-evaluated on refresh, and the timeline is rebuilt through `gsap.matchMedia`. Cleanup reverts the pin, triggers and context.
-- With `prefers-reduced-motion: reduce`, the journey, pin, living signal and section reveals are skipped. A static crest appears in the hero, the nav logo stays put, and all content is visible immediately.
-- Scroll is never locked or hijacked. The pinned hero is the only scroll-driven composition.
+The first visit is a single continuous sequence: full-screen logo film → real lockup crossfade → lockup settles back into the hero centre → navigation, atmosphere and hero copy reveal around it.
+
+### The film
+
+- The source asset supplied in `public` was an 8-second, 1280 × 720 H.264 MP4 with a stereo AAC track. There was no MP3 in the project.
+- The delivered file is `public/intro/offgrid-intro.mp4`: **H.264, 1280 × 720, 7.917s, ~978 KB, audio-free, faststart**. The `<video>` is also `muted` as a second guarantee of no sound.
+- The untouched source is kept out of `/public` at `assets/video/offgrid-intro-source.mp4`.
+- The video is mounted after hydration so the skip first-paint is pure black, then plays automatically, muted and inline. It has no controls, no loop and is never replayed in the same session.
+- A restrained `SKIP INTRO ↗` control appears bottom-right and seeks to the last frame before performing the same handoff. `Escape` also skips.
+- A black mask is positioned over the actual video content box to remove the film's small bottom-right platform watermark in both cover and contain layouts.
+
+### The handoff
+
+- The real logo is the original transparent full lockup in the hero (`data-hero-logo`), measured at the final film frame as **277, 70, 727 × 569** inside the 1280 × 720 frame.
+- The video uses `object-fit: cover` in landscape and `contain` in portrait. The handoff math accounts for both, so the film's final lockup and the real lockup share the same centre and visible width before the overlay fades.
+- The film/black overlay fades over 0.7s while the real lockup is already at that footprint. The lockup then retreats to its final hero size over 1.35s. At 1440 × 900 the real lockup handoff is ~939px wide and settles at 280px; at 390 × 844 it is ~229px and settles at 160px.
+- The final lockup centre is exactly `(720, 450)` at 1440 × 900 and `(195, 422)` at 390 × 844.
+- The navigation, atmospheric orbit/glow and the three hero copy groups reveal on a stagger while the lockup settles. The headline receives programmatic focus at the end so assistive technology lands on the page content.
+- The film locks page scrolling and makes the header, main content and footer inert. The scrollbar gutter is reserved so the page does not jump when scroll is restored.
+
+### Lifecycle and fallbacks
+
+- The client component is state-driven: `intro → handoff → hero`, with a preflight inline script that prevents a flash of the site behind the film.
+- The `ended` event drives the normal handoff. There is no timer-only completion path.
+- If autoplay is rejected, the file fails, or playback stalls, the film hands off gracefully to the same centred hero. The hero and all content remain mounted and usable.
+- `prefers-reduced-motion: reduce` skips the film entirely, reveals the settled hero and does not mount the video. The living signal and atmospheric orbit are also hidden.
+- The film plays once per browser session (`sessionStorage`). To explicitly replay it: `?intro=1`. To bypass it for QA or screenshots: `?intro=0`.
+- Listeners, timers, GSAP timelines and the intro lock/inert attrs are cleaned up. No intro state is written on scroll.
 
 ### The persistent living signal
 
@@ -233,27 +256,29 @@ After the hero, the same crest continues as a small, persistent beacon in the ri
 - Display: Syne 700. Body: Archivo 400. Labels and data: Space Mono 400. Fonts are self-hosted with `next/font`, with only the weights actually used downloaded.
 - 8px-based rhythm, generous negative space, thin violet lines, edition labels and an editorial type scale.
 - Violet is reserved for the crest, orbital accents, focus/hover states and the moments that convert. Everything else is bone, ash and black.
-- Motion durations stay in the 200–500ms range for UI transitions; the logo choreography is scroll-driven. Reduced motion is respected at every layer.
+- UI transitions stay in the 200–500ms range. The cinematic opening is a deliberate 7.9s narrative with a 0.7s overlay handoff and a 1.35s lockup settle; the living signal uses a 0.9s section handoff. Reduced motion bypasses all three.
 - A generated WebP grain texture supplies the film grain without a runtime SVG filter.
 
 ## Structure
 
 ```text
 assets/brand/                 untouched master logo (not served)
+assets/video/                 untouched intro source (with its original audio; not served)
 public/brand/                 derived brand crops, OG image, grain
+public/intro/                 audio-free, web-optimised opening film
 public/images/                real event photography goes here
 src/app/                      App Router layout, metadata, page, 404, robots, sitemap
 src/components/
-  brand/                      logo images and lockup
+  brand/                      logo images and lockups
   layout/                     navbar, mobile menu, footer
-  motion/                     LogoJourney, LivingSignal, SectionReveals
+  motion/                     CinematicIntro, LivingSignal, SectionReveals
   sections/                   Hero, NextEvent, Sound, About, Artists, Instagram, FinalCta
   ui/                         ButtonLink, SectionLabel, OrbitGlyph, MediaPlate,
                               TicketAction, EventCountdown, TransmissionIndicator,
                               InstagramGlyph
-src/data/                     site, events, artists, sound, media, instagram
+src/data/                     site, events, artists, sound, media, instagram, intro
 src/lib/                      small utilities
-scripts/                      brand prep, OG capture, and QA scripts
+scripts/                      brand prep, OG capture, intro QA and site QA scripts
 ```
 
 The page order is Hero → Next Frequency → Sound → People → Archive plates → Artists → Instagram → Final Invitation. The persistent signal follows that path and retires at the invitation.
@@ -278,12 +303,15 @@ npx playwright install chromium
 With a dev or production server running:
 
 ```bash
-npm run qa:a11y           # axe-core, WCAG A/AA/2.2 AA desktop, tablet, mobile, open menu
-npm run qa:interactions   # menu focus trap, Escape, anchor navigation, Instagram entry, reduced motion
+npm run qa:a11y           # axe-core: desktop, tablet, mobile, open menu and the opening film
+npm run qa:intro          # film autoplay, ended handoff, skip, fallback, session, mobile and reduced motion
+npm run qa:interactions   # menu focus trap, Escape, anchor navigation, Instagram entry, hero lockup, reduced motion
 npm run qa:responsive     # 320 / 375 / 768 / 980 / 1024 / 1280 / 1440 overflow, gutter and nav breakpoint
-npm run qa:signal         # living signal: hero hidden, gutter safety, section travel, convergence, mobile, reduced motion
-npm run qa:shots          # screenshots to /qa (gitignored)
+npm run qa:signal         # living signal: gutter safety, section travel, convergence, mobile, reduced motion
+npm run qa:shots          # film, hero and section screenshots to /qa (gitignored)
 ```
+
+The site-facing QA commands open the page with `?intro=0` so they test the settled experience rather than the opening film. `qa:intro` explicitly forces the film with `?intro=1`. To replay the film in a browser, append `?intro=1`; to bypass it, append `?intro=0`.
 
 The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide. The `qa:responsive` suite passed all seven widths with no page overflow, the signal inside the gutter, and the nav breakpoint correct. The `qa:signal` suite (19 checks) reported:
 
@@ -295,12 +323,24 @@ The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 
 - zero horizontal overflow at 390, zero page errors
 - reduced motion hiding the living signal while keeping the hero and content intact
 
-Axe reported no WCAG A/AA violations at desktop, tablet, mobile, or with the mobile menu open.
+The `qa:intro` lifecycle checks reported:
+
+- automatic playback: `muted`, `playsInline`, no loop, full 7.917s media duration
+- page scroll locked and header/main/footer/skip-link inert during the film
+- real lockup handoff at the film's measured footprint on desktop and mobile
+- desktop settle to `(720, 450)` at 280px; mobile settle to `(195, 422)` at 160px
+- session replay suppressed after completion
+- skip, autoplay/file failure fallback and reduced-motion bypass all reach the settled hero
+- zero page errors
+
+Axe reported no WCAG A/AA violations at desktop, tablet, mobile, with the mobile menu open, or on the opening film dialog.
 
 The final local Lighthouse runs against the production build reported:
 
-- **Desktop** — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.5s, CLS 0, TBT 0ms
-- **Mobile** — Performance **96** on the clean final run; this heavily loaded review host fluctuated **93–96** across reruns (LCP 2.8–3.1s, CLS 0, TBT 50–90ms). The score variance tracks host CPU/network load; the functional suites are deterministic and green.
+- **Desktop** (settled hero via `?intro=0`) — Performance **100**, Accessibility **100**, Best practices **100**, SEO **100**, LCP 0.7s, CLS 0, TBT 0ms
+- **Mobile** — Performance **94** on the final loaded-host run (LCP 3.1s, CLS 0, TBT 60ms); the first-visit film measured **93** (LCP 3.2s, TBT 70ms). This heavily loaded review host has fluctuated between roughly **92–96** across reruns. The LCP element is the hero lockup image, which is pre-sized to 384/768px WebP and explicitly preloaded; the film itself does not add an LCP penalty. Accessibility, best practices and SEO are **100** on both the settled hero and the film overlay.
+
+The mobile performance variance tracks host CPU/network load; the functional suites are deterministic and green. The desktop settled composition is the clean 100 across all four categories.
 
 ## Deployment
 
@@ -310,10 +350,14 @@ The project is set up for Vercel or any Node host:
 2. Run `npm run build` and launch with `npm run start` (or let Vercel build/deploy).
 3. Preview deployments inherit the environment; set the production URL only for the production environment so previews do not canonicalise to production.
 4. Security headers (CSP, HSTS, referrer policy, frame protection, permissions policy) are configured in `next.config.ts`.
-5. The social image is a static file. After changing the hero, regenerate `public/brand/og.jpg` and commit it.
+5. The social image is a static file. After changing the hero, regenerate `public/brand/og.jpg` with `npm run og` and commit it. The capture bypasses the opening film so the OG image is the settled, permanent hero.
 
 ## Notes and intentional decisions
 
+- The opening film is a one-time, session-scoped experience. It is deliberately skippable, audio-free and bypassed for reduced motion. The source supplied in `public` was an MP4 with an AAC track, not an MP3; the delivered file has no audio track at all and the video element is muted as well.
+- The old nav → hero → nav scroll journey is retired. The full lockup now stays at the centre of the hero; the living signal takes over the navigation-thread role from the Events section onward.
+- The opening film's final lockup is matched by a real transparent image, not a video still. The video fades over that image, and the image then retreats into the hero. The film's small platform watermark is masked without altering the lockup.
+- The film locks scrolling and marks the page inert for its duration, then restores scroll, focus and layout without a gutter jump.
 - The nav is edge-aligned rather than a contained pill, keeping the brand mark and the page gutters aligned.
 - The Tickets nav item is a compact outlined control with a violet status dot; all other nav items are quiet text.
 - The event poster is a real designed object in the page, not a generic card grid. With no poster asset it renders as a clearly marked placeholder composition; adding `poster` swaps in the official artwork.

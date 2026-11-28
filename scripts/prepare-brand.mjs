@@ -118,6 +118,16 @@ await transparentExtract(markBox, `${OUT}/offgrid-mark.png`);
 await transparentExtract(wordBox, `${OUT}/offgrid-wordmark.png`);
 await transparentExtract(fullBox, `${OUT}/offgrid-logo.png`);
 
+// The hero lockup is pre-sized for the static priority image so the LCP does
+// not wait on the runtime image optimiser on a cold server. Mobile gets 384,
+// desktop gets 768; both are faithful resizes of the transparent full lockup.
+for (const width of [384, 768]) {
+  await sharp(`${OUT}/offgrid-logo.png`)
+    .resize({ width })
+    .webp({ quality: 92, alphaQuality: 95 })
+    .toFile(`${OUT}/offgrid-logo-hero-${width}.webp`);
+}
+
 // Favicons: the original mark, unretouched, on the brand's black.
 const iconSize = 512;
 const iconMark = await sharp(`${OUT}/offgrid-mark.png`)

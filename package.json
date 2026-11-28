@@ -13,6 +13,7 @@
     "brand:prepare": "node scripts/prepare-brand.mjs",
     "og": "node scripts/make-og.mjs",
     "qa:a11y": "node scripts/a11y.mjs",
+    "qa:intro": "node scripts/intro-check.mjs",
     "qa:interactions": "node scripts/interactions.mjs",
     "qa:responsive": "node scripts/responsive.mjs",
     "qa:signal": "node scripts/signal.mjs",

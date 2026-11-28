@@ -19,8 +19,8 @@ const SIGNAL_FRACTIONS = [0.02, 0.25, 0.48, 0.71, 0.94] as const;
 const SIGNAL_ROTATIONS = [-1.5, 1.5, -1, 2, 0] as const;
 
 /**
- * Persistent Offgrid signal. The hero owns the first logo journey; from
- * EVENTS onward this single crest beacon tracks active sections in the
+ * Persistent Offgrid signal. The cinematic opening owns the first chapter;
+ * from EVENTS onward this single crest beacon tracks active sections in the
  * gutter, then converges into the Final Invitation emblem. It never overlaps
  * content and never triggers React state on scroll.
  */

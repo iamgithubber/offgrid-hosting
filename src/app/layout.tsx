@@ -4,6 +4,7 @@ import { Archivo, Space_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { CinematicIntro } from "@/components/motion/CinematicIntro";
 import { siteConfig } from "@/data/site";
 
 const syne = Syne({
@@ -126,6 +127,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
+        <CinematicIntro />
         <div className="grain" aria-hidden="true" />
         <script
           type="application/ld+json"

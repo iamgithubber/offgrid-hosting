@@ -29,6 +29,7 @@ export function BrandMark({
       priority={priority}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
+      decoding={priority ? "sync" : "async"}
       sizes={sizes}
       draggable={false}
       className={className}
@@ -54,10 +55,59 @@ export function BrandWordmark({
       priority={priority}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
+      decoding={priority ? "sync" : "async"}
       sizes={sizes}
       draggable={false}
       className={className}
     />
+  );
+}
+
+/** Full transparent lockup used by the cinematic handoff and hero focal point. */
+export function BrandFullLogo({ className, id, priority = false }: BrandImageProps) {
+  return (
+    <>
+      {priority ? (
+        <>
+          <link
+            rel="preload"
+            as="image"
+            href="/brand/offgrid-logo-hero-384.webp"
+            media="(max-width: 767px)"
+            type="image/webp"
+            fetchPriority="high"
+          />
+          <link
+            rel="preload"
+            as="image"
+            href="/brand/offgrid-logo-hero-768.webp"
+            media="(min-width: 768px)"
+            type="image/webp"
+            fetchPriority="high"
+          />
+        </>
+      ) : null}
+      <picture>
+        <source
+          media="(max-width: 767px)"
+          srcSet="/brand/offgrid-logo-hero-384.webp"
+          type="image/webp"
+        />
+        <img
+          id={id}
+          src="/brand/offgrid-logo-hero-768.webp"
+          alt=""
+          aria-hidden="true"
+          width={1109}
+          height={950}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding={priority ? "sync" : "async"}
+          draggable={false}
+          className={className}
+        />
+      </picture>
+    </>
   );
 }
 

@@ -128,14 +128,10 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* One shared brand mark. It is moved between the navbar and the hero by GSAP. */}
+        {/* The fixed nav lockup. The film hands off to a separate permanent
+            full lockup at the centre of the hero. */}
         <div className="logo-stage" data-logo-stage aria-hidden="true">
-          <BrandMark
-            id="logo-mark"
-            className="logo-stage__mark"
-            priority
-            sizes="(max-width: 767px) 260px, 400px"
-          />
+          <BrandMark id="logo-mark" className="logo-stage__mark" priority sizes="48px" />
           <BrandWordmark id="logo-wordmark" className="logo-stage__word" sizes="160px" />
         </div>
       </header>

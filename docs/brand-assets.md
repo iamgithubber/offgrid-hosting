@@ -12,13 +12,15 @@ It is never redrawn, recoloured or recreated. The site uses **faithful crops** o
 
 ## Generated files
 
-| File                   | Use                                                          |
-| ---------------------- | ------------------------------------------------------------ |
-| `offgrid-mark.png`     | Crest only. Navbar → hero logo journey, poster, CTA          |
-| `offgrid-wordmark.png` | Original OFFGRID / NATION wordmark for the navbar and footer |
-| `offgrid-logo.png`     | Full lockup, referenced by Organization JSON-LD              |
-| `og.jpg`               | 1200 × 630 Open Graph image, captured from the real hero     |
-| `grain.webp`           | Generated film-grain texture (not part of the logo)          |
+| File                         | Use                                                          |
+| ---------------------------- | ------------------------------------------------------------ |
+| `offgrid-mark.png`           | Crest only. Navbar, poster, CTA, living signal               |
+| `offgrid-wordmark.png`       | Original OFFGRID / NATION wordmark for the navbar and footer |
+| `offgrid-logo.png`           | Full lockup: JSON-LD source                                  |
+| `offgrid-logo-hero-384.webp` | Media-matched 384px full lockup for the mobile hero          |
+| `offgrid-logo-hero-768.webp` | Media-matched 768px full lockup for the desktop hero         |
+| `og.jpg`                     | 1200 × 630 Open Graph image, captured from the real hero     |
+| `grain.webp`                 | Generated film-grain texture (not part of the logo)          |
 
 `src/app/icon.png` and `src/app/apple-icon.png` are generated from the crest on brand black.
 
@@ -38,8 +40,10 @@ npm run og
 
 ## Logo usage in the site
 
-- One DOM node carries the crest from the navbar to the hero and back. GSAP ScrollTrigger moves it; there is no duplicate hero logo in the normal-motion experience.
-- The wordmark fades out as the crest leaves the navbar and returns with it. The compact navbar lockup uses the real supplied wordmark, not re-set type.
-- Do not apply additional filters, distortions, rotations or recolours to the mark.
+- The compact navbar lockup uses the real supplied crest and wordmark, not re-set type.
+- The cinematic opening film hands off to the full transparent lockup at the hero centre. That lockup is a separate real DOM image from first paint; the film fades over it.
+- The living signal and final CTA use the crest crop. The poster and profile icons use the same source.
+- The full lockup is also the Organization JSON-LD logo.
+- No filters, distortions or recolours are applied. The opening and living-signal choreography may translate, scale or tilt the supplied artwork by a few degrees; it never warps its proportions.
 
-If the client provides a different final logo (for example SVG), replace the master and adapt the crop script, or export transparent SVG/PNG mark and wordmark variants at 2× the display sizes. Keep the original lockup for the JSON-LD reference.
+If the client provides a different final logo (for example SVG), replace the master and adapt the crop script, or export transparent SVG/PNG mark and wordmark variants at 2× the display sizes. Keep the original lockup for the JSON-LD reference and update the film handoff measurements.

@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const QA_URL = `${BASE}${BASE.includes("?") ? "&" : "?"}intro=0`;
 const browser = await chromium.launch();
 
 async function report(page, label) {
@@ -17,7 +18,7 @@ async function report(page, label) {
 
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: "nextjs-portal { display:none !important; }" });
 
@@ -98,7 +99,7 @@ try {
   await page.close();
 
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await desktop.goto(BASE, { waitUntil: "networkidle" });
+  await desktop.goto(QA_URL, { waitUntil: "networkidle" });
   await desktop.evaluate(() => document.fonts.ready);
   const desktopInstagram = await desktop.evaluate(() => {
     const anchor = document.querySelector('a[aria-label*="Instagram"]');
@@ -108,6 +109,24 @@ try {
     };
   });
   console.log("INSTAGRAM NAV", desktopInstagram);
+
+  const heroLockup = await desktop.evaluate(() => {
+    const logo = document.querySelector("[data-hero-logo]");
+    const rect = logo?.getBoundingClientRect();
+    const intro = document.getElementById("cinematic-intro");
+    return {
+      logoCenter: rect
+        ? [Math.round(rect.left + rect.width / 2), Math.round(rect.top + rect.height / 2)]
+        : null,
+      logoWidth: rect ? Math.round(rect.width) : null,
+      h1Opacity: getComputedStyle(document.getElementById("hero-title")).opacity,
+      navOpacity: getComputedStyle(document.querySelector("header")).opacity,
+      introDisplay: intro ? getComputedStyle(intro).display : "missing",
+      introLocked: document.documentElement.classList.contains("intro-locked"),
+    };
+  });
+  console.log("HERO LOCKUP", heroLockup);
+
   await desktop.getByRole("link", { name: /Explore events/i }).click();
   await desktop.waitForTimeout(1800);
   const eventsTop = await desktop.evaluate(() => {
@@ -117,18 +136,6 @@ try {
   const eventsScroll = await desktop.evaluate(() => Math.round(window.scrollY));
   console.log("EXPLORE EVENTS", { eventsTop, eventsScroll });
 
-  await desktop.evaluate(() => window.scrollTo({ top: 850, behavior: "instant" }));
-  await desktop.waitForTimeout(1000);
-  const logoState = await desktop.evaluate(() => {
-    const mark = document.querySelector("#logo-mark").getBoundingClientRect();
-    const stage = document.querySelector("[data-logo-stage]").getBoundingClientRect();
-    return {
-      mark: { x: Math.round(mark.x), y: Math.round(mark.y), w: Math.round(mark.width) },
-      stage: { x: Math.round(stage.x), y: Math.round(stage.y) },
-      wordOpacity: getComputedStyle(document.querySelector("#logo-wordmark")).opacity,
-    };
-  });
-  console.log("LOGO END STATE", logoState);
   await desktop.close();
 
   const reduced = await browser.newPage({
@@ -138,10 +145,16 @@ try {
   await reduced.goto(BASE, { waitUntil: "networkidle" });
   await reduced.waitForTimeout(500);
   const reducedState = await reduced.evaluate(() => {
-    const fallback = document.querySelector(".reduce-motion-mark");
+    const overlay = document.getElementById("cinematic-intro");
+    const logo = document.querySelector("[data-hero-logo]");
+    const rect = logo?.getBoundingClientRect();
     return {
-      fallbackDisplay: fallback ? getComputedStyle(fallback).display : null,
-      pin: Boolean(document.querySelector(".pin-spacer")),
+      introDisplay: overlay ? getComputedStyle(overlay).display : "missing",
+      introVideo: Boolean(document.querySelector(".cinematic-intro__video")),
+      pageLocked: document.documentElement.classList.contains("intro-locked"),
+      logoCenter: rect
+        ? [Math.round(rect.left + rect.width / 2), Math.round(rect.top + rect.height / 2)]
+        : null,
       signalDisplay: getComputedStyle(document.querySelector(".living-signal")).display,
       h1Visible: Boolean(document.querySelector("h1")?.getBoundingClientRect().height),
     };

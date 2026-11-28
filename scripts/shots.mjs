@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const QA_URL = `${BASE}${BASE.includes("?") ? "&" : "?"}intro=0`;
 const OUT = "qa";
 
 const browser = await chromium.launch();
@@ -32,6 +33,31 @@ async function scrollToSection(page, id, offset = 90) {
   await page.waitForTimeout(500);
 }
 
+async function shootIntro() {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+  });
+
+  await page.goto(`${BASE}?intro=1`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".cinematic-intro__video", { timeout: 4000 });
+  await page.waitForTimeout(3200);
+  await shot(page, "desktop-intro");
+  await page.close();
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await mobile.goto(`${BASE}?intro=1`, { waitUntil: "domcontentloaded" });
+  await mobile.waitForSelector(".cinematic-intro__video", { timeout: 4000 });
+  await mobile.waitForTimeout(3200);
+  await shot(mobile, "mobile-intro");
+  await mobile.close();
+}
+
 async function shootDesktop() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
@@ -43,20 +69,11 @@ async function shootDesktop() {
   });
   page.on("pageerror", (error) => errors.push(String(error)));
 
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await hideDevOverlay(page);
   await page.waitForTimeout(700);
   await shot(page, "desktop-00-hero");
-
-  for (const y of [300, 620]) {
-    await page.evaluate(
-      (scrollY) => window.scrollTo({ top: scrollY, behavior: "instant" }),
-      y,
-    );
-    await page.waitForTimeout(1000);
-    await shot(page, `desktop-journey-${y}`);
-  }
 
   for (const [id, name] of [
     ["events", "desktop-01-events"],
@@ -113,7 +130,7 @@ async function shootMobile() {
   });
   page.on("pageerror", (error) => errors.push(String(error)));
 
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await hideDevOverlay(page);
   await page.waitForTimeout(700);
@@ -121,7 +138,7 @@ async function shootMobile() {
 
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
   await page.waitForTimeout(700);
-  await shot(page, "mobile-01-journey");
+  await shot(page, "mobile-01-hero-scroll");
 
   for (const [id, name, offset] of [
     ["events", "mobile-02-events", 120],
@@ -171,7 +188,7 @@ async function shootReduced() {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(QA_URL, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
   await shot(page, "desktop-reduced-motion");
   const hasPin = await page.evaluate(() => {
@@ -186,6 +203,7 @@ async function shootReduced() {
   await page.close();
 }
 
+await shootIntro();
 await shootDesktop();
 await shootMobile();
 await shootReduced();
