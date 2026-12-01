@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
-import { InstagramGlyph } from "@/components/ui/InstagramGlyph";
-import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { siteConfig, socialLinks, type SocialKey } from "@/data/site";
 
 type MobileMenuProps = {
   open: boolean;
@@ -17,7 +17,7 @@ type MenuLink = {
   href: string;
   external?: boolean;
   ticket?: boolean;
-  instagram?: boolean;
+  social?: SocialKey;
 };
 
 function getMenuLinks(pathname: string): MenuLink[] {
@@ -28,12 +28,12 @@ function getMenuLinks(pathname: string): MenuLink[] {
       ...link,
       href: sectionHref(link.href),
     })),
-    {
-      label: "Instagram",
-      href: hasInstagramProfile ? instagramHref : sectionHref("#instagram"),
-      external: hasInstagramProfile,
-      instagram: true,
-    },
+    ...socialLinks.map((social) => ({
+      label: social.label,
+      href: social.href,
+      external: true,
+      social: social.key,
+    })),
     { label: "Tickets", href: siteConfig.ticketHref, ticket: true },
   ];
 }
@@ -152,7 +152,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           aria-label="Mobile"
           className="flex flex-1 flex-col justify-center px-[var(--page-x)] py-10"
         >
-          <p className="label mb-6 text-ash">INDEX / 005</p>
+          <p className="label mb-6 text-ash">INDEX / 007</p>
           <ul>
             {menuLinks.map((link, index) => {
               const isTicket = Boolean(link.ticket);
@@ -171,7 +171,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                     className="group flex min-h-16 items-center justify-between gap-6 py-4"
                   >
                     <span className="display flex items-center gap-3 text-[clamp(2rem,8vw,3rem)] text-bone transition-colors group-hover:text-violet-light">
-                      {link.instagram ? <InstagramGlyph size={22} /> : null}
+                      {link.social ? <SocialIcon name={link.social} size={22} /> : null}
                       {link.label}
                       {link.external ? (
                         <span className="sr-only"> (opens in a new tab)</span>

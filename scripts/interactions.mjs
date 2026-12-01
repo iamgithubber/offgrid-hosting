@@ -75,13 +75,18 @@ try {
   await page.waitForTimeout(300);
   await trigger.click();
   await page.waitForTimeout(300);
-  await page.getByRole("link", { name: /Instagram/ }).click();
-  await page.waitForTimeout(1600);
-  const instagramTop = await page.evaluate(() => {
-    const el = document.getElementById("instagram");
-    return el ? Math.round(el.getBoundingClientRect().top) : null;
-  });
-  console.log("AFTER INSTAGRAM LINK", { instagramTop });
+  const instagramPopupPromise = page.waitForEvent("popup");
+  await page
+    .locator("#site-menu nav")
+    .getByRole("link", { name: /Instagram/ })
+    .click();
+  const instagramPopup = await instagramPopupPromise;
+  await instagramPopup
+    .waitForLoadState("domcontentloaded", { timeout: 5000 })
+    .catch(() => {});
+  const instagramUrl = instagramPopup.url();
+  await instagramPopup.close();
+  console.log("AFTER INSTAGRAM LINK", { instagramUrl });
   await report(page, "AFTER INSTAGRAM LINK STATE");
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

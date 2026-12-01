@@ -115,9 +115,11 @@ export function InstagramSection() {
       <div className="shell section-pad">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionLabel index="05">After dark</SectionLabel>
-          <span className="label flex items-center gap-2 text-ash">
+          <span className="flex items-center gap-2 text-ash">
             <InstagramGlyph size={13} />
-            {handle ? `@${handle}` : "PROFILE / AWAITING SIGNAL"}
+            <span className="font-mono text-xs tracking-[0.06em] normal-case">
+              {handle ? `@${handle}` : "PROFILE / AWAITING SIGNAL"}
+            </span>
           </span>
         </div>
 
@@ -144,7 +146,7 @@ export function InstagramSection() {
               <ButtonLink
                 href={instagramHref}
                 trailing="↗"
-                ariaLabel="Follow OFFGRID NATION on Instagram (opens in a new tab)"
+                ariaLabel="Follow the frequency on Instagram (opens in a new tab)"
               >
                 Follow the frequency
               </ButtonLink>

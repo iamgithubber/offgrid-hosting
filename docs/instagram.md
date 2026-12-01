@@ -1,35 +1,50 @@
-# Instagram handoff
+# Social profiles and contact
 
-> This note lives in `/docs` so it is not served as a page. Only real, manually selected posts belong on the site.
+> This note lives in `/docs` so it is not served as a page. Only real, manually selected Instagram posts belong on the site.
 
-## One central account
+## Official profiles
 
-The handle and profile URL live in one place:
+All profiles and contact addresses are configured in one place:
 
 `src/data/site.ts`
 
 ```ts
 instagram: {
-  handle: "your-handle",
-  url: "https://www.instagram.com/your-handle",
+  handle: "offgrid.nation",
+  url: "https://www.instagram.com/offgrid.nation/",
 },
+x: {
+  handle: "OffgridNation01",
+  url: "https://x.com/OffgridNation01",
+},
+discord: {
+  url: "https://discord.gg/kxRShvuSGR",
+},
+contactEmails: [
+  "anubhav.bali@cinistine.com",
+  "raghav.sharma@cinistine.com",
+],
 ```
 
-That object is consumed by the desktop nav icon, the mobile menu entry, the footer, the Artists prompt, the Organization JSON-LD `sameAs`, and the `#instagram` section.
+`socialLinks` is derived from those profile values and consumed by the desktop nav icons, the mobile menu entries, the footer Follow block, the Organization JSON-LD `sameAs`, and — for Instagram — the Artists prompt, event edition signal and `#instagram` section.
 
-### When the profile is not configured
+## Contact
 
-- The desktop icon anchors to `#instagram` rather than opening a dead profile.
-- The footer shows `Instagram / soon`.
+Both `contactEmails` values render as `mailto:` links in the footer on every page. The primary `contactEmail` is included in Organization JSON-LD, and each address is exposed as a `ContactPoint`.
+
+## Instagram maintenance states
+
+The live profile is currently configured:
+
+- The nav, mobile menu, footer and Artists prompt open `https://www.instagram.com/offgrid.nation/` in a new tab.
+- The section shows `@offgrid.nation`.
+- The CTA is a real external link with the `FOLLOW THE FREQUENCY ↗` label.
+- JSON-LD gains the Instagram `sameAs` entry.
+
+If the profile URL is ever cleared:
+
 - The section shows `PROFILE / AWAITING SIGNAL`.
-- The CTA is rendered as a labelled `PROFILE LINK PENDING` state, not a button and not a broken link.
-
-### When the profile is configured
-
-- The nav icon, mobile menu entry, footer and Artists prompt open the real profile in a new tab.
-- The section shows `@handle`.
-- The CTA becomes a real external link with the requested `FOLLOW THE FREQUENCY ↗` label.
-- JSON-LD gains the `sameAs` entry.
+- The CTA becomes a labelled `PROFILE LINK PENDING` state instead of a broken link.
 
 ## The six-cell preview
 

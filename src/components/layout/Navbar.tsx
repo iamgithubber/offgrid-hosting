@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
 import { MobileMenu } from "@/components/layout/MobileMenu";
-import { InstagramGlyph } from "@/components/ui/InstagramGlyph";
-import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
@@ -15,7 +15,6 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const sectionHref = (href: string) => (pathname === "/" ? href : `/${href}`);
-  const instagramPath = hasInstagramProfile ? instagramHref : sectionHref("#instagram");
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -84,20 +83,7 @@ export function Navbar() {
               </a>
             ))}
 
-            <a
-              href={instagramPath}
-              {...(hasInstagramProfile
-                ? { target: "_blank", rel: "me noopener noreferrer" }
-                : {})}
-              aria-label={
-                hasInstagramProfile
-                  ? "OFFGRID NATION on Instagram (opens in a new tab)"
-                  : "Instagram — view the transmission section"
-              }
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-ash transition-colors duration-300 hover:text-violet-light"
-            >
-              <InstagramGlyph size={16} />
-            </a>
+            <SocialLinks iconOnly className="ml-1" />
 
             <a
               href={siteConfig.ticketHref}

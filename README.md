@@ -28,8 +28,9 @@ The site is honest about the information that was not supplied:
 - **Countdown** — renders only when `startsAt` contains a confirmed ISO date-time. It is never shown against an unconfirmed date.
 - **Artists** — `src/data/artists.ts` is intentionally empty. The site shows a designed “roster forming” state instead of fictional names.
 - **Photography** — the About image slots are art-directed “image pending” plates, not stock or AI photos pretending to be a real night.
-- **Instagram** — the nav, mobile menu, footer, Artists prompt, JSON-LD and the new `#instagram` section all read from `siteConfig.instagram`. No handle was supplied, so the UI shows `PROFILE / AWAITING SIGNAL`; the nav icon points to the section rather than a dead profile. The six-cell preview is driven by `src/data/instagram.ts` and shows editable pending slots until real posts are added. No follower counts, engagement or invented posts are rendered.
-- **Contact** — no email was supplied. The footer shows an honest `/ soon` state.
+- **Instagram** — the official profile is live at `@offgrid.nation`. The nav, mobile menu, footer, Artists prompt, event signal, JSON-LD and the `#instagram` section all read from `siteConfig.instagram`. The six-cell preview is still intentionally empty in `src/data/instagram.ts`: it shows editable pending slots until real posts are selected. No follower counts, engagement or invented posts are rendered.
+- **X and Discord** — live official profiles: `@OffgridNation01` and the OFFGRID Nation Discord invite. They are rendered from the central `socialLinks` array in the desktop nav, mobile menu, footer and Organization JSON-LD.
+- **Contact** — both supplied addresses are live mailto links in the footer and in the Organization JSON-LD `contactPoint`: `anubhav.bali@cinistine.com` and `raghav.sharma@cinistine.com`.
 - **Tickets** — `/tickets` is now a dedicated route so checkout can grow independently of the one-page transmission. The page currently shows the honest unannounced state (`ENTRY OPENS SOON`), a disabled checkout control and the intended Razorpay → verified payment → unique emailed ticket flow. The full build plan lives in [`docs/tickets-checkout.md`](docs/tickets-checkout.md). No payment is collected until the integration and real event data exist.
 - **Domain** — falls back to the reserved `https://offgridnation.example`. Set `NEXT_PUBLIC_SITE_URL` before a production build.
 - **Social image** — `public/brand/og.jpg` is a real capture of this hero, not a stock template.
@@ -123,28 +124,40 @@ No fictional names are included by default.
 
 Put real, permission-cleared images in `public/images` and follow [`docs/event-photography.md`](docs/event-photography.md). The About layout supports two plates via `src/data/media.ts`; `alt` is required whenever `src` is present. Event posters and artist portraits are wired through their data files.
 
-## Instagram
+## Social profiles and contact
 
-The official account is configured in exactly one place, `src/data/site.ts`:
+The official profiles are configured in exactly one place, `src/data/site.ts`:
 
 ```ts
 instagram: {
-  handle: "your-handle",
-  url: "https://www.instagram.com/your-handle",
+  handle: "offgrid.nation",
+  url: "https://www.instagram.com/offgrid.nation/",
 },
+x: {
+  handle: "OffgridNation01",
+  url: "https://x.com/OffgridNation01",
+},
+discord: {
+  url: "https://discord.gg/kxRShvuSGR",
+},
+contactEmails: [
+  "anubhav.bali@cinistine.com",
+  "raghav.sharma@cinistine.com",
+],
 ```
 
-That single object feeds:
+`socialLinks` is derived from that object and feeds:
 
-- the quiet icon in the desktop nav and the Instagram entry in the mobile menu
-- the footer social link
-- the Artists “Follow line-up drops” prompt
+- all three icons in the desktop nav
+- all three profile entries in the mobile menu (`INDEX / 007`)
+- the Follow block in the footer, with handles
+- the Artists “Follow line-up drops” prompt (Instagram)
+- the event edition signal (Instagram)
 - the Organization JSON-LD `sameAs`
-- the dedicated `#instagram` section and its CTA
 
-Until both values are supplied, the site does not invent an account. The nav icon anchors to `#instagram`, the footer shows `/ soon`, and the section displays `PROFILE / AWAITING SIGNAL` plus a clearly labelled `PROFILE LINK PENDING` CTA state. When the URL is supplied, all of those become real external links that open in a new tab.
+Both contact emails are rendered as real `mailto:` links in the footer on every page. The organization JSON-LD also exposes the primary email and a `ContactPoint` for each address.
 
-The section itself keeps the exact requested copy:
+The Instagram section itself keeps the exact requested copy:
 
 > THE TRANSMISSION CONTINUES.
 >
@@ -181,13 +194,24 @@ Edit `src/data/site.ts`:
 
 ```ts
 instagram: {
-  handle: "your-handle",
-  url: "https://www.instagram.com/your-handle",
+  handle: "offgrid.nation",
+  url: "https://www.instagram.com/offgrid.nation/",
 },
-contactEmail: "hello@your-domain.com",
+x: {
+  handle: "OffgridNation01",
+  url: "https://x.com/OffgridNation01",
+},
+discord: {
+  url: "https://discord.gg/kxRShvuSGR",
+},
+contactEmail: "anubhav.bali@cinistine.com",
+contactEmails: [
+  "anubhav.bali@cinistine.com",
+  "raghav.sharma@cinistine.com",
+],
 ```
 
-Empty values are not links. The footer shows “/ soon” rather than a broken link.
+All supplied values are live links. The nav, mobile menu, footer, Instagram section, Artists prompt and event signal update together.
 
 Set the production domain in `.env.local` (and in Vercel):
 
@@ -287,7 +311,8 @@ src/components/
                               Artists, Instagram, FinalCta
   ui/                         ButtonLink, SectionLabel, OrbitGlyph, MediaPlate,
                               TicketAction, EventCountdown, TransmissionIndicator,
-                              InstagramGlyph
+                              InstagramGlyph, XGlyph, DiscordGlyph, SocialIcon,
+                              SocialLinks
 src/data/                     site, events, artists, sound, media, instagram, intro
 src/lib/                      small utilities
 docs/                         brand, intro-film and tickets-checkout handoff notes
@@ -318,7 +343,7 @@ With a dev or production server running:
 ```bash
 npm run qa:a11y           # axe-core: home, tablet, mobile, menu, /tickets and the opening film
 npm run qa:intro          # film autoplay, ended handoff, skip, fallback, session, mobile and reduced motion
-npm run qa:interactions   # menu focus trap, Escape, anchors, Instagram, ticket route, hero/guide, reduced motion
+npm run qa:interactions   # menu focus, Escape, anchors, social popup, ticket route, hero/guide, reduced motion
 npm run qa:responsive     # 7 home widths + 4 /tickets widths: overflow, gutter, ticket pass
 npm run qa:signal         # living signal: gutter safety, section travel, convergence, mobile, reduced motion
 npm run qa:shots          # film, home, guide, section and ticket screenshots to /qa (gitignored)
@@ -326,13 +351,15 @@ npm run qa:shots          # film, home, guide, section and ticket screenshots to
 
 The site-facing QA commands open the page with `?intro=0` so they test the settled experience rather than the opening film. `qa:intro` explicitly forces the film with `?intro=1`. To replay the film in a browser, append `?intro=1`; to bypass it, append `?intro=0`.
 
-The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide, and `/tickets` at 1440, 768, 390 and 320. The `qa:responsive` suite passed all home widths and all four ticket widths with no page overflow, the signal inside the gutter, and the ticket pass within the viewport. The `qa:signal` suite (19 checks) reported:
+The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide, and `/tickets` at 1440, 768, 390 and 320. The `qa:responsive` suite passed all home widths and all four ticket widths with no page overflow, the signal inside the gutter, and the ticket pass within the viewport. The `qa:signal` suite (21 checks) reported:
 
 - signal hidden during the hero, then visible at each of the five section waypoints
 - every beacon position outside the content gutter on desktop and mobile
 - five distinct trajectory positions, with no React errors
 - convergence landing on the final emblem with a `{ x: 0, y: 0 }` offset
-- mobile menu containing five entries including `#instagram`
+- header carrying Instagram, X and Discord links
+- mobile menu containing seven entries including all three social profiles
+- Instagram live handle + CTA and both footer contact emails
 - zero horizontal overflow at 390, zero page errors
 - reduced motion hiding the living signal while keeping the hero and content intact
 
@@ -381,7 +408,7 @@ The project is set up for Vercel or any Node host:
 - The nav is edge-aligned rather than a contained pill, keeping the brand mark and the page gutters aligned.
 - The Tickets nav item is quiet text with a violet status dot and points to `/tickets`; the hero and header deliberately avoid boxes around text.
 - The event poster is a real designed object in the page, not a generic card grid. With no poster asset it renders as a clearly marked placeholder composition; adding `poster` swaps in the official artwork.
-- The mobile menu is a full-screen dialog with a focus trap, Escape handling, body scroll lock and focus restoration. Its index is now `005`, with Instagram between Artists and Tickets; the Tickets entry goes to `/tickets`. Section links from `/tickets` point back to `/#events`, `/#about` and `/#artists`.
+- The mobile menu is a full-screen dialog with a focus trap, Escape handling, body scroll lock and focus restoration. Its index is now `007`, with Instagram, X and Discord between Artists and Tickets; the Tickets entry goes to `/tickets`. Section links from `/tickets` point back to `/#events`, `/#about` and `/#artists`.
 - The Instagram entry uses a local thin-line glyph, not a Lucide brand icon. When the profile URL is empty it is still a useful anchor to `#instagram`; once configured it becomes an external new-tab link.
 - The About image plates are intentionally empty until real event photography exists. This is not an unfinished state; it is labelled and designed to be filled.
 - The Instagram preview deliberately exposes its pending state. An empty curated array is better than inventing a feed, engagement metrics or fake posts.

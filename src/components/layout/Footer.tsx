@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { BrandMark, BrandWordmark } from "@/components/brand/Logo";
-import { hasInstagramProfile, instagramHref, siteConfig } from "@/data/site";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { siteConfig } from "@/data/site";
 
 export function Footer() {
-  const hasContact = Boolean(siteConfig.contactEmail);
-
   return (
     <footer className="relative border-t border-line">
       <div className="shell py-12 md:py-16">
@@ -29,40 +28,55 @@ export function Footer() {
               Events
             </Link>
             <Link
+              href="/tickets"
+              className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
+            >
+              Tickets
+            </Link>
+            <Link
               href="/?intro=1"
               className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
             >
               Watch the film
             </Link>
-
-            {hasInstagramProfile ? (
-              <a
-                href={instagramHref}
-                target="_blank"
-                rel="me noopener noreferrer"
-                className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
-              >
-                Instagram ↗
-              </a>
-            ) : (
-              <span className="label inline-flex min-h-11 items-center text-ash">
-                Instagram <span className="ml-2 text-ash">/ soon</span>
-              </span>
-            )}
-
-            {hasContact ? (
-              <a
-                href={`mailto:${siteConfig.contactEmail}`}
-                className="label inline-flex min-h-11 items-center text-ash transition-colors hover:text-bone"
-              >
-                Contact
-              </a>
-            ) : (
-              <span className="label inline-flex min-h-11 items-center text-ash">
-                Contact <span className="ml-2 text-ash">/ soon</span>
-              </span>
-            )}
           </nav>
+        </div>
+
+        <div className="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <p className="label text-ash">Follow</p>
+            <SocialLinks stacked showHandles className="mt-3" itemClassName="gap-3" />
+          </div>
+
+          <div className="md:col-span-4">
+            <p className="label text-ash">Contact</p>
+            <ul className="mt-3 space-y-0.5">
+              {siteConfig.contactEmails.map((email) => (
+                <li key={email}>
+                  <a
+                    href={`mailto:${email}`}
+                    aria-label={`Email ${email}`}
+                    className="inline-flex min-h-11 items-center font-mono text-xs tracking-[0.02em] break-all text-ash transition-colors hover:text-bone"
+                  >
+                    {email}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-4">
+            <p className="label text-ash">Transmission</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-ash">
+              {siteConfig.editionLabel}
+            </p>
+            <Link
+              href="/tickets"
+              className="label mt-2 inline-flex min-h-11 items-center gap-2 text-bone transition-colors hover:text-violet-light"
+            >
+              Ticket page <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">

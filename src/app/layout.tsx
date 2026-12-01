@@ -5,7 +5,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CinematicIntro } from "@/components/motion/CinematicIntro";
-import { siteConfig } from "@/data/site";
+import { siteConfig, socialLinks } from "@/data/site";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -67,6 +67,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: "@OffgridNation01",
+    creator: "@OffgridNation01",
     title: "OFFGRID NATION — Underground Frequency",
     description: siteConfig.description,
     images: [ogImage.url],
@@ -100,7 +102,13 @@ const structuredData = {
       url: siteConfig.siteUrl,
       logo: `${siteConfig.siteUrl}/brand/offgrid-logo.png`,
       description: siteConfig.description,
-      ...(siteConfig.instagram.url ? { sameAs: [siteConfig.instagram.url] } : {}),
+      email: siteConfig.contactEmail,
+      sameAs: socialLinks.map((social) => social.href),
+      contactPoint: siteConfig.contactEmails.map((email) => ({
+        "@type": "ContactPoint",
+        email,
+        contactType: "general",
+      })),
     },
     {
       "@type": "WebSite",

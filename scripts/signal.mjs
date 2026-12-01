@@ -20,9 +20,20 @@ try {
     const signal = document.querySelector(".living-signal");
     const nav = document.querySelector('a[aria-label*="Instagram"]');
     const instagram = document.getElementById("instagram");
+    const instagramFollow = instagram?.querySelector('a[aria-label*="Instagram"]');
+    const headerSocials = Array.from(
+      document.querySelectorAll(
+        'header a[aria-label*="Instagram"], header a[aria-label*="X"], header a[aria-label*="Discord"]',
+      ),
+    ).map((anchor) => anchor.getAttribute("href"));
+    const footerContacts = Array.from(
+      document.querySelectorAll('footer a[href^="mailto:"]'),
+    ).map((anchor) => anchor.getAttribute("href"));
     return {
       signalOpacity: signal ? Number(getComputedStyle(signal).opacity) : null,
       navHref: nav?.getAttribute("href") ?? null,
+      headerSocials,
+      footerContacts,
       states: {
         date: events.includes("AWAITING SIGNAL"),
         venue: events.includes("LOCATION REVEAL PENDING"),
@@ -34,7 +45,8 @@ try {
         /get your ticket/i.test(anchor.textContent ?? ""),
       ),
       instagramSlots: instagram?.querySelectorAll(".plate").length ?? 0,
-      instagramPending: instagram?.innerText.includes("PROFILE LINK PENDING") ?? false,
+      instagramHandle: instagram?.innerText.includes("@offgrid.nation") ?? false,
+      instagramFollowHref: instagramFollow?.getAttribute("href") ?? null,
       signalTarget: Boolean(document.querySelector("[data-signal-target]")),
     };
   });
@@ -44,10 +56,20 @@ try {
     initial.signalOpacity === 0,
     `${initial.signalOpacity}`,
   );
+  const socialHrefs = [
+    "https://www.instagram.com/offgrid.nation/",
+    "https://x.com/OffgridNation01",
+    "https://discord.gg/kxRShvuSGR",
+  ];
   check(
     "Instagram nav entry",
-    initial.navHref === "#instagram",
+    initial.navHref?.includes("instagram.com/offgrid.nation"),
     initial.navHref ?? "missing",
+  );
+  check(
+    "header social profiles",
+    socialHrefs.every((href) => initial.headerSocials.includes(href)),
+    JSON.stringify(initial.headerSocials),
   );
   check(
     "exact unannounced states",
@@ -57,7 +79,18 @@ try {
   check("no countdown without date", !initial.countdown);
   check("no ticket CTA without on-sale URL", !initial.ticketCta);
   check("six editable Instagram slots", initial.instagramSlots === 6);
-  check("Instagram pending CTA", initial.instagramPending);
+  check(
+    "Instagram live handle and CTA",
+    initial.instagramHandle &&
+      initial.instagramFollowHref?.includes("instagram.com/offgrid.nation"),
+    `${initial.instagramHandle} ${initial.instagramFollowHref}`,
+  );
+  check(
+    "footer contact emails",
+    initial.footerContacts.includes("mailto:anubhav.bali@cinistine.com") &&
+      initial.footerContacts.includes("mailto:raghav.sharma@cinistine.com"),
+    JSON.stringify(initial.footerContacts),
+  );
   check("final emblem target present", initial.signalTarget);
 
   const sectionResults = [];
@@ -146,13 +179,19 @@ try {
   const mobileMenu = await mobile.evaluate(() => {
     const menu = document.getElementById("site-menu");
     const links = Array.from(menu?.querySelectorAll("nav a") ?? []);
+    const hasSocial = (label, href) =>
+      links.some(
+        (anchor) =>
+          anchor.textContent?.includes(label) &&
+          anchor.getAttribute("href") === href &&
+          anchor.getAttribute("target") === "_blank",
+      );
+
     return {
       count: links.length,
-      instagram: links.some(
-        (anchor) =>
-          anchor.textContent?.includes("Instagram") &&
-          anchor.getAttribute("href") === "#instagram",
-      ),
+      instagram: hasSocial("Instagram", "https://www.instagram.com/offgrid.nation/"),
+      x: hasSocial("X", "https://x.com/OffgridNation01"),
+      discord: hasSocial("Discord", "https://discord.gg/kxRShvuSGR"),
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   });
@@ -173,8 +212,8 @@ try {
   });
 
   check(
-    "mobile menu includes Instagram",
-    mobileMenu.count === 5 && mobileMenu.instagram,
+    "mobile menu includes social profiles",
+    mobileMenu.count === 7 && mobileMenu.instagram && mobileMenu.x && mobileMenu.discord,
     JSON.stringify(mobileMenu),
   );
   check(
