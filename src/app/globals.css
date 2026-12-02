@@ -275,6 +275,250 @@
   );
 }
 
+/* The final invitation — the destination of the LivingSignal crest */
+.invitation-section {
+  background: var(--color-void);
+}
+
+.invitation-shell {
+  padding-block: clamp(6.5rem, 13vw, 12rem);
+}
+
+.invitation-glow {
+  background:
+    radial-gradient(ellipse 42% 32% at 50% 32%, rgb(139 61 255 / 0.16), transparent 72%),
+    radial-gradient(ellipse 78% 46% at 50% 48%, rgb(92 25 209 / 0.08), transparent 76%);
+}
+
+.invitation-horizon {
+  background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
+}
+
+.invitation-title {
+  max-width: 64rem;
+  font-size: clamp(2.9rem, 8vw, 8rem);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+}
+
+.invitation-symbol {
+  --invite-x: 0px;
+  --invite-y: 0px;
+  position: relative;
+  display: flex;
+  width: clamp(14rem, 25vw, 21rem);
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.invitation-symbol__aura {
+  position: absolute;
+  inset: 19%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(139 61 255 / 0.24), transparent 70%);
+  filter: blur(28px);
+  animation: invitation-aura 8s ease-in-out infinite;
+}
+
+.invitation-symbol__orbit-drift {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--invite-x) * -0.38), calc(var(--invite-y) * -0.38), 0);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.invitation-symbol__orbit-spin {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  animation: invitation-orbit 90s linear infinite;
+}
+
+.invitation-symbol__target {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.invitation-symbol__mark {
+  display: block;
+  transform: translate3d(var(--invite-x), var(--invite-y), 0);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.invitation-symbol__pulse {
+  position: absolute;
+  inset: 14%;
+  border: 1px solid rgb(139 61 255 / 0.2);
+  border-radius: 999px;
+  animation: invitation-pulse 7s ease-in-out infinite;
+}
+
+.invitation-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding: 0.6rem 0;
+  color: var(--color-bone);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.invitation-cta span[aria-hidden="true"] {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+
+.invitation-cta:hover {
+  border-color: var(--color-violet);
+  color: var(--color-violet-light);
+}
+
+.invitation-cta:hover span[aria-hidden="true"] {
+  transform: translate(2px, -2px);
+}
+
+@keyframes invitation-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes invitation-aura {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes invitation-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 767px) {
+  .invitation-symbol {
+    width: 14rem;
+  }
+
+  .invitation-title {
+    font-size: clamp(2.75rem, 12vw, 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-symbol__aura,
+  .invitation-symbol__orbit-spin,
+  .invitation-symbol__pulse {
+    animation: none;
+  }
+
+  .invitation-symbol__mark,
+  .invitation-symbol__orbit-drift {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Footer — the last transmission */
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-ash);
+  transition: color 200ms ease;
+}
+
+.footer-link::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: 0.55rem;
+  left: 0;
+  height: 1px;
+  background: var(--color-violet);
+  transition: right 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-link:hover {
+  color: var(--color-bone);
+}
+
+.footer-link:hover::after {
+  right: 0;
+}
+
+.footer-status {
+  border-block: 1px solid var(--color-line);
+}
+
+.footer-status__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-block: 0.8rem;
+}
+
+.footer-status__row:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  .footer-status__row {
+    border-bottom: 0;
+    border-left: 1px solid var(--color-line);
+    padding-block: 0;
+    padding-left: 1.4rem;
+  }
+
+  .footer-status__row:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+.footer-email {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-ash);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+  transition: color 200ms ease;
+}
+
+.footer-email:hover {
+  color: var(--color-bone);
+}
+
 .poster-bloom {
   background: radial-gradient(
     ellipse 60% 50% at 50% 62%,

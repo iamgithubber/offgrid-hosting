@@ -243,7 +243,7 @@ The first visit is a single continuous sequence: full-screen logo film → real 
 - The film is home-only. The video is mounted after hydration, plays automatically, muted and inline, and has no controls or loop.
 - It uses a fresh session key (`offgrid-intro-seen-v2`) and is marked seen only after it actually ends or the visitor skips it. A failed autoplay does not consume the intro.
 - On phones that block muted autoplay, the film shows its poster with a circular **Play the opening film** control instead of silently disappearing. The poster is `public/intro/offgrid-intro-poster.jpg`.
-- A bare-text `SKIP INTRO ↗` control sits bottom-right and seeks to the last frame before performing the handoff. `Escape` also skips. A **Watch the film** link in the footer re-opens `/?intro=1` on demand.
+- A bare-text `SKIP INTRO ↗` control sits bottom-right and seeks to the last frame before performing the handoff. `Escape` also skips. An **Opening film** link in the footer utility bar re-opens `/?intro=1` on demand.
 - A black mask is positioned over the actual video content box to remove the film's small bottom-right platform watermark in both cover and contain layouts.
 
 ### The handoff
@@ -260,7 +260,7 @@ The first visit is a single continuous sequence: full-screen logo film → real 
 - The client component is state-driven: `intro → handoff → hero`, with a preflight inline script that prevents a flash of the site behind the film.
 - The `ended` event drives the normal handoff. There is no timer-only completion path.
 - If autoplay is rejected, the poster and Play control remain available; a media error or failed playback hands off gracefully to the centred hero. The hero and all content remain mounted and usable.
-- `prefers-reduced-motion: reduce` skips the film on a normal visit, reveals the settled hero and does not mount the video. The footer **Watch the film** link (`?intro=1`) is an explicit override for someone who wants to watch it.
+- `prefers-reduced-motion: reduce` skips the film on a normal visit, reveals the settled hero and does not mount the video. The footer **Opening film** link (`?intro=1`) is an explicit override for someone who wants to watch it.
 - The film is marked seen only after completion/skip. To explicitly replay it: `?intro=1`. To bypass it for QA or screenshots: `?intro=0`.
 - Listeners, timers, GSAP timelines and the intro lock/inert attrs are cleaned up. No intro state is written on scroll.
 
@@ -308,7 +308,7 @@ src/components/
   layout/                     navbar, mobile menu, footer
   motion/                     CinematicIntro, HeroLogoGuide, LivingSignal, SectionReveals
   sections/                   Hero, SignalTicker, NextEvent, Sound, Manifesto, About,
-                              Artists, Instagram, FinalCta
+                              Artists, Instagram, FinalCta, InvitationSymbol
   ui/                         ButtonLink, SectionLabel, OrbitGlyph, MediaPlate,
                               TicketAction, EventCountdown, TransmissionIndicator,
                               InstagramGlyph, XGlyph, DiscordGlyph, SocialIcon,
@@ -319,7 +319,7 @@ docs/                         brand, intro-film and tickets-checkout handoff not
 scripts/                      brand prep, OG capture, intro QA and site QA scripts
 ```
 
-The home order is Hero → SignalTicker → Next Frequency → Sound → Manifesto → People → Archive plates → Artists → Instagram → Final Invitation. The persistent guide follows that path and retires at the invitation. `/tickets` is a separate route with the same shell and no opening film.
+The home order is Hero → SignalTicker → Next Frequency → Sound → Manifesto → People → Archive plates → Artists → Instagram → Final Invitation (`05`) → Footer. The persistent guide follows that path and retires into the invitation's crest. `/tickets` is a separate route with the same shell, footer and no opening film.
 
 ## Quality checks
 
@@ -399,7 +399,7 @@ The project is set up for Vercel or any Node host:
 ## Notes and intentional decisions
 
 - The opening film is a one-time, home-only, session-scoped experience. It is skippable, audio-free, and marked seen only after a real completion/skip. The source supplied in `public` was an MP4 with an AAC track, not an MP3; the delivered file has no audio track at all and the video element is muted as well.
-- A phone that blocks muted autoplay gets the film poster and a Play control instead of an unexplained hero. The footer keeps an explicit **Watch the film** link for anyone who wants it again.
+- A phone that blocks muted autoplay gets the film poster and a Play control instead of an unexplained hero. The footer keeps an explicit **Opening film** link for anyone who wants it again.
 - The old nav → hero → nav scroll journey is retired. The hero lockup now becomes the guide: `HeroLogoGuide` takes over the lockup as the visitor scrolls, shrinks it into the gutter and hands it to the LivingSignal, which carries it through every section.
 - The opening film's final lockup is matched by a real transparent image, not a video still. The video fades over that image, and the image then moves into the guide. The film's small platform watermark is masked without altering the lockup.
 - The film locks scrolling and marks the page inert for its duration, then restores scroll, focus and layout without a gutter jump.
@@ -415,7 +415,9 @@ The project is set up for Vercel or any Node host:
 - The roster's oversized “TBA” is decorative and hidden from assistive technology; the meaning is stated in adjacent copy and in a screen-reader-only line.
 - There is no fake audio player or fake playback UI in the Sound section. Genres are a typographic index with a restrained hover light.
 - `/tickets` is deliberately a separate route so Razorpay order creation, signature verification, ticket issuance, email delivery and door scanning can be added without complicating the home film/guide choreography. No checkout is active while the event is unannounced.
-- The final CTA is numbered `06`; the new Instagram chapter is `05 / AFTER DARK`. All existing section IDs remain intact.
+- The closing chapter is `05 / THE INVITATION`; the Instagram chapter is an unnumbered `— / AFTER DARK` interlude. All existing section IDs remain intact.
+- The final invitation is the destination of the LivingSignal crest. The symbol keeps a static `data-signal-target`; the pointer parallax lives inside it so the convergence maths never moves. The footer is an editorial Explore / Follow / Contact / Transmission system: Explore has four links, the status panel reads live event data (`AWAITING ANNOUNCEMENT`, `SIGNALS INCOMING`, `RELEASE PENDING`), Tickets goes to the informational `/tickets` page rather than a checkout, and both contact emails are real mailto links. The opening-film replay sits in the final utility bar.
+- The final invitation and footer use staggered `data-reveal` entrances. The orbital rings, violet aura and pulse are disabled under `prefers-reduced-motion`; the pointer response is fine-pointer only.
 - The living signal is a navigation beacon, not a new logo. It uses the supplied crest, stays in the gutter, and hands the eye to the static final emblem.
 
 ## License / ownership

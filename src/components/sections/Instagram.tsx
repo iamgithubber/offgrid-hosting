@@ -114,7 +114,7 @@ export function InstagramSection() {
     >
       <div className="shell section-pad">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionLabel index="05">After dark</SectionLabel>
+          <SectionLabel index="—">After dark</SectionLabel>
           <span className="flex items-center gap-2 text-ash">
             <InstagramGlyph size={13} />
             <span className="font-mono text-xs tracking-[0.06em] normal-case">

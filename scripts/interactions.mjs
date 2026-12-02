@@ -62,7 +62,10 @@ try {
 
   await trigger.click();
   await page.waitForTimeout(300);
-  await page.getByRole("link", { name: /Artists/ }).click();
+  await page
+    .locator("#site-menu nav")
+    .getByRole("link", { name: /Artists/ })
+    .click();
   await page.waitForTimeout(1600);
   const artistsTop = await page.evaluate(() => {
     const el = document.getElementById("artists");
