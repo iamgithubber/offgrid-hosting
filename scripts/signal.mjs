@@ -17,6 +17,7 @@ try {
 
   const initial = await page.evaluate(() => {
     const events = document.getElementById("events")?.innerText ?? "";
+    const footer = document.querySelector("footer")?.innerText ?? "";
     const signal = document.querySelector(".living-signal");
     const nav = document.querySelector('a[aria-label*="Instagram"]');
     const instagram = document.getElementById("instagram");
@@ -35,11 +36,12 @@ try {
       headerSocials,
       footerContacts,
       states: {
-        date: events.includes("AWAITING SIGNAL"),
+        date: events.includes("SAT, 06 FEB 2027"),
         venue: events.includes("LOCATION REVEAL PENDING"),
         artists: events.includes("SIGNALS INCOMING"),
         tickets: events.includes("ENTRY OPENS SOON"),
       },
+      footerDate: footer.includes("SAT, 06 FEB 2027"),
       countdown: Boolean(document.querySelector('[role="timer"]')),
       ticketCta: Array.from(document.querySelectorAll("a")).some((anchor) =>
         /get your ticket/i.test(anchor.textContent ?? ""),
@@ -72,11 +74,12 @@ try {
     JSON.stringify(initial.headerSocials),
   );
   check(
-    "exact unannounced states",
+    "confirmed date and unannounced details",
     Object.values(initial.states).every(Boolean),
     JSON.stringify(initial.states),
   );
-  check("no countdown without date", !initial.countdown);
+  check("confirmed date mirrored in footer", initial.footerDate, `${initial.footerDate}`);
+  check("no countdown without start time", !initial.countdown);
   check("no ticket CTA without on-sale URL", !initial.ticketCta);
   check("six editable Instagram slots", initial.instagramSlots === 6);
   check(

@@ -1,10 +1,11 @@
 /**
  * Central event configuration.
  *
- * This is Edition 001 in its unannounced state. Nothing below invents a
- * date, venue, line-up, genre, price or ticket availability. Every missing
- * field has a deliberate, human-readable state, and every field can be
- * confirmed independently without changing the layout.
+ * Edition 001 has a confirmed calendar date, but much of the event remains
+ * unannounced. Nothing below invents a start time, venue, line-up, genre,
+ * price or ticket availability. Every missing field has a deliberate,
+ * human-readable state, and every field can be confirmed independently
+ * without changing the layout.
  */
 
 export type EventArtist = {
@@ -25,9 +26,15 @@ export type OffgridEvent = {
   announcementStatus: AnnouncementStatus;
   /**
    * A complete ISO 8601 date-time with an offset, e.g.
-   * "2026-12-31T22:00:00+05:30". Null means the date is unannounced.
+   * "2026-12-31T22:00:00+05:30". Null means the exact start time is
+   * unannounced.
    */
   startsAt: string | null;
+  /**
+   * A confirmed calendar date (YYYY-MM-DD) when the date is locked but the
+   * exact start time is still awaiting confirmation.
+   */
+  date: string | null;
   /** IANA timezone used for display, e.g. "Asia/Kolkata". */
   timeZone: string | null;
   doors: string | null;
@@ -68,6 +75,7 @@ export const nextEvent: OffgridEvent = {
   subtitle: "The next transmission is being tuned.",
   announcementStatus: "pending",
   startsAt: null,
+  date: "2027-02-06",
   timeZone: null,
   doors: null,
   venue: null,
@@ -111,6 +119,24 @@ function formatEventDate(date: Date, event: OffgridEvent): string {
   }
 }
 
+function parseCalendarDate(value: string | null): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatCalendarDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+    .format(date)
+    .toUpperCase();
+}
+
 function formatEventTime(date: Date, event: OffgridEvent): string {
   const options: Intl.DateTimeFormatOptions = {
     hour: "2-digit",
@@ -127,10 +153,15 @@ function formatEventTime(date: Date, event: OffgridEvent): string {
   }
 }
 
-/** Confirmed date in the event's configured timezone, or AWAITING SIGNAL. */
+/** Confirmed date — exact start when available, otherwise the locked calendar date. */
 export function getEventDate(event: OffgridEvent): string {
-  const date = parseEventDate(event);
-  return date ? formatEventDate(date, event) : EVENT_STATES.date;
+  const start = parseEventDate(event);
+  if (start) return formatEventDate(start, event);
+
+  const calendarDate = parseCalendarDate(event.date);
+  if (calendarDate) return formatCalendarDate(calendarDate);
+
+  return EVENT_STATES.date;
 }
 
 /** Confirmed time, or the unannounced signal state. */
@@ -173,7 +204,7 @@ export function getEventEntry(event: OffgridEvent): string {
 }
 
 export function hasConfirmedEventDate(event: OffgridEvent): boolean {
-  return Boolean(parseEventDate(event));
+  return Boolean(parseEventDate(event) || parseCalendarDate(event.date));
 }
 
 export function isEventAnnounced(event: OffgridEvent): boolean {

@@ -24,8 +24,8 @@ npm run start
 
 The site is honest about the information that was not supplied:
 
-- **Event** — `src/data/events.ts` is one central event object. Edition 001 is unannounced: the date reads `AWAITING SIGNAL`, the venue reads `LOCATION REVEAL PENDING`, the line-up reads `SIGNALS INCOMING` and entry reads `ENTRY OPENS SOON`. No date, room, artist, genre, price or availability is invented. Adding real values removes the corresponding state automatically.
-- **Countdown** — renders only when `startsAt` contains a confirmed ISO date-time. It is never shown against an unconfirmed date.
+- **Event** — `src/data/events.ts` is one central event object. Edition 001 now has a confirmed calendar date: **Saturday, 06 February 2027**. The exact start time, venue, line-up and entry remain explicitly unannounced (`AWAITING SIGNAL`, `LOCATION REVEAL PENDING`, `SIGNALS INCOMING`, `ENTRY OPENS SOON`). No time, room, artist, genre, price or availability is invented. Adding real values removes the corresponding state automatically.
+- **Countdown** — renders only when `startsAt` contains a confirmed ISO date-time. The date-only announcement shows the date without inventing a start time or countdown.
 - **Artists** — `src/data/artists.ts` is intentionally empty. The site shows a designed “roster forming” state instead of fictional names.
 - **Photography** — the About image slots are art-directed “image pending” plates, not stock or AI photos pretending to be a real night.
 - **Instagram** — the official profile is live at `@offgrid.nation`. The nav, mobile menu, footer, Artists prompt, event signal, JSON-LD and the `#instagram` section all read from `siteConfig.instagram`. The six-cell preview is still intentionally empty in `src/data/instagram.ts`: it shows editable pending slots until real posts are selected. No follower counts, engagement or invented posts are rendered.
@@ -64,8 +64,12 @@ export const nextEvent: OffgridEvent = {
   subtitle: "The next transmission is being tuned.",
   announcementStatus: "announced", // "pending" keeps the awaiting indicator
 
+  // Confirmed calendar date, even before the start time is locked.
+  date: "2027-02-06",
+
   // Full ISO 8601 date-time with an offset. Required for the countdown.
-  startsAt: "2026-12-31T22:00:00+05:30",
+  // Leave null while the date or start time is still awaiting confirmation.
+  startsAt: "2027-02-06T22:00:00+05:30",
   timeZone: "Asia/Kolkata",
   doors: "21:00",
 
@@ -89,7 +93,8 @@ export const nextEvent: OffgridEvent = {
 
 | Missing value                      | State rendered                                                          |
 | ---------------------------------- | ----------------------------------------------------------------------- |
-| `startsAt`                         | `AWAITING SIGNAL` for date and time                                     |
+| `date` only                        | Confirmed date shown; time stays `AWAITING SIGNAL`; no countdown        |
+| no `date` / `startsAt`             | `AWAITING SIGNAL` for date and time                                     |
 | `venue` / city / country / address | `LOCATION REVEAL PENDING`                                               |
 | empty `artists`                    | `SIGNALS INCOMING`                                                      |
 | empty `genres`                     | `FREQUENCY TBA`                                                         |
@@ -97,6 +102,7 @@ export const nextEvent: OffgridEvent = {
 
 - The countdown only mounts when `startsAt` is valid. The date and time are displayed in `timeZone`.
 - The date row receives its own reveal animation when a confirmed date is configured.
+- The footer transmission panel reads the same helpers, so the confirmed date cannot appear in one place and `AWAITING SIGNAL` in another.
 - A ticket link is rendered only when `ticketStatus` is `"on-sale"` **and** `ticketUrl` is a real URL. The other statuses show an announcement state, never a dead checkout link.
 - The poster replaces the designed placeholder when `poster` is set.
 - The edition Instagram link falls back to the central `siteConfig.instagram.url` when the event-specific URL is absent.
@@ -351,7 +357,7 @@ npm run qa:shots          # film, home, guide, section and ticket screenshots to
 
 The site-facing QA commands open the page with `?intro=0` so they test the settled experience rather than the opening film. `qa:intro` explicitly forces the film with `?intro=1`. To replay the film in a browser, append `?intro=1`; to bypass it, append `?intro=0`.
 
-The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide, and `/tickets` at 1440, 768, 390 and 320. The `qa:responsive` suite passed all home widths and all four ticket widths with no page overflow, the signal inside the gutter, and the ticket pass within the viewport. The `qa:signal` suite (21 checks) reported:
+The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 px wide, and `/tickets` at 1440, 768, 390 and 320. The `qa:responsive` suite passed all home widths and all four ticket widths with no page overflow, the signal inside the gutter, and the ticket pass within the viewport. The `qa:signal` suite (22 checks) reported:
 
 - signal hidden during the hero, then visible at each of the five section waypoints
 - every beacon position outside the content gutter on desktop and mobile
@@ -359,6 +365,7 @@ The delivered build was checked at 1440, 1280, 1024, 980, 768, 390, 375 and 320 
 - convergence landing on the final emblem with a `{ x: 0, y: 0 }` offset
 - header carrying Instagram, X and Discord links
 - mobile menu containing seven entries including all three social profiles
+- confirmed `SAT, 06 FEB 2027` date mirrored in the footer; no countdown without a start time
 - Instagram live handle + CTA and both footer contact emails
 - zero horizontal overflow at 390, zero page errors
 - reduced motion hiding the living signal while keeping the hero and content intact

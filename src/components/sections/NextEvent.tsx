@@ -33,7 +33,7 @@ export function NextEvent() {
 
   const details = [
     { label: "Date", value: date, pending: !hasDate, reveal: hasDate },
-    { label: "Time", value: time, pending: !hasDate },
+    { label: "Time", value: time, pending: !event.startsAt },
     { label: "Venue", value: venue, pending: venue === EVENT_STATES.venue },
     { label: "Line-up", value: lineup, pending: event.artists.length === 0 },
     { label: "Sound", value: sound, pending: event.genres.length === 0 },
@@ -89,7 +89,9 @@ export function NextEvent() {
               <p className="label text-ash">
                 {announced
                   ? "Confirmed edition / Signal live"
-                  : "Placeholder edition / Details unconfirmed"}
+                  : hasDate
+                    ? "Date confirmed / More details pending"
+                    : "Placeholder edition / Details unconfirmed"}
               </p>
             </div>
 
@@ -100,7 +102,9 @@ export function NextEvent() {
               {event.subtitle}
               {announced
                 ? " Details below update directly from the event configuration."
-                : " Date, venue, line-up and entry remain labelled until real information is configured."}
+                : hasDate
+                  ? " The date is confirmed. Time, venue, line-up and entry remain labelled until real information is configured."
+                  : " Date, venue, line-up and entry remain labelled until real information is configured."}
             </p>
 
             {event.startsAt ? <EventCountdown startsAt={event.startsAt} /> : null}

@@ -6,7 +6,7 @@
 
 - `/tickets` is a real page with the same nav, footer, typography and security headers as the rest of the site.
 - The ticket pass, event states and checkout copy are driven by `src/data/events.ts`.
-- Because Edition 001 is unannounced, the checkout button is disabled and shows `ENTRY OPENS SOON`.
+- Edition 001 has a confirmed date (06 February 2027), but the full edition is not announced and ticket sales are not active. The checkout button is disabled and shows `ENTRY OPENS SOON`.
 - The home event panel links to `/tickets`; the header/mobile menu Tickets link goes to `/tickets`.
 - The opening film is home-only. A direct `/tickets` visit never shows the film overlay.
 - No payment details are collected, no checkout link is exposed and no ticket is invented.

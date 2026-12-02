@@ -1,6 +1,6 @@
 import { BrandFullLogo } from "@/components/brand/Logo";
 import { OrbitGlyph } from "@/components/ui/OrbitGlyph";
-import { isEventAnnounced, nextEvent } from "@/data/events";
+import { getEventDate, isEventAnnounced, nextEvent } from "@/data/events";
 
 /**
  * The hero is mounted underneath the cinematic film.
@@ -63,6 +63,9 @@ export function Hero() {
       <div className="hero-side hero-side--left" aria-hidden="true">
         <span className="label">Next transmission</span>
         <span className="hero-side__value display">{nextEvent.edition}</span>
+        <span className="hero-side__value hero-side__value--small">
+          {getEventDate(nextEvent)}
+        </span>
         <span className="label">{status}</span>
       </div>
 
