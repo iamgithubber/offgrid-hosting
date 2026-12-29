@@ -2,13 +2,21 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+/**
+ * Ticketing API origin (Render). Must be allowed in connect-src so the /gate
+ * console can call the backend cross-origin from the Vercel host.
+ */
+const apiOrigin = new URL(
+  process.env.NEXT_PUBLIC_API_URL ?? "https://ticketing-system-7vo2.onrender.com",
+).origin;
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: http: https:" : ""}`,
+  `connect-src 'self' ${apiOrigin}${isDev ? " ws: http: https:" : ""}`,
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

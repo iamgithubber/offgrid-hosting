@@ -4,6 +4,7 @@ import { Archivo, Space_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { CinematicIntro } from "@/components/motion/CinematicIntro";
 import { siteConfig, socialLinks } from "@/data/site";
 
@@ -129,14 +130,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${syne.variable} ${archivo.variable} ${spaceMono.variable}`}
     >
       <body>
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        <Navbar />
-        <main id="main">{children}</main>
-        <Footer />
-        <CinematicIntro />
-        <div className="grain" aria-hidden="true" />
+        <SiteChrome nav={<Navbar />} footer={<Footer />} intro={<CinematicIntro />}>
+          {children}
+        </SiteChrome>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
