@@ -40,13 +40,21 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * Static export mode (`NEXT_STATIC_EXPORT=true`) is used when the site is
+ * hosted as a plain static bundle (interim Render static site); the default
+ * build targets Vercel/Node, where the security headers below are served.
+ */
+const isStaticExport = process.env.NEXT_STATIC_EXPORT === "true";
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components / partial prefetching are server-rendering features and
+  // conflict with `output: "export"` route-config requirements.
+  ...(isStaticExport ? {} : { cacheComponents: true, partialPrefetching: true }),
   poweredByHeader: false,
-  images: {
-    formats: ["image/avif", "image/webp"],
-  },
+  ...(isStaticExport
+    ? { output: "export" as const, images: { unoptimized: true } }
+    : { images: { formats: ["image/avif", "image/webp"] } }),
   turbopack: {
     rules: {
       "*.css": {
@@ -55,14 +63,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: securityHeaders,
-      },
-    ];
-  },
 };
+
+// `headers()` is a server feature; Next rejects it for static exports.
+if (!isStaticExport) {
+  nextConfig.headers = async () => [
+    {
+      source: "/:path*",
+      headers: securityHeaders,
+    },
+  ];
+}
 
 export default nextConfig;
