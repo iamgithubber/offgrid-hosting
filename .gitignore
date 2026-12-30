@@ -40,6 +40,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# static-export build staging (see scripts/prepare-static-export.mjs)
+.static-export-disabled
+public/robots.txt
+public/sitemap.xml
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
