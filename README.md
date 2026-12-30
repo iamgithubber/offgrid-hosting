@@ -403,6 +403,44 @@ The project is set up for Vercel or any Node host:
 4. Security headers (CSP, HSTS, referrer policy, frame protection, permissions policy) are configured in `next.config.ts`.
 5. The social image is a static file. After changing the hero, regenerate `public/brand/og.jpg` with `npm run og` and commit it. The capture bypasses the opening film so the OG image is the settled, permanent hero.
 
+### Live hosting (current)
+
+| What                          | Where                                             |
+| ----------------------------- | ------------------------------------------------- |
+| Frontend (Render static site) | `https://offgrid-nation.onrender.com`             |
+| Staff gate console            | `https://offgrid-nation.onrender.com/gate`        |
+| Hosting mirror repo (public)  | `https://github.com/iamgithubber/offgrid-hosting` |
+| API (Render web service)      | `https://ticketing-system-7vo2.onrender.com`      |
+
+The Render static site builds with `NEXT_STATIC_EXPORT=true` from the **public
+hosting mirror**. The mirror exists because Render's GitHub integration can only
+read the `cinisteinlabs` account while this repo lives under `iamgithubber`.
+
+To publish changes:
+
+```bash
+git push origin main      # canonical repo
+git push hosting main     # mirror Render builds from (auto-deploys)
+```
+
+Static-export specifics (see `scripts/prepare-static-export.mjs`):
+
+- `NEXT_STATIC_EXPORT=true` switches `next.config.ts` to `output: "export"` and
+  disables Cache Components (incompatible with export route config).
+- The script stashes `src/app/sitemap.ts` / `robots.ts` (export rejects them
+  without route-segment config) and writes static `public/sitemap.xml` /
+  `robots.txt` instead.
+- Because static hosting cannot send response headers, the CSP/HSTS headers from
+  `next.config.ts` are not applied in this mode. Moving to Vercel (or a Node
+  host) restores them automatically — no code changes needed.
+
+### Vercel (planned primary host)
+
+Vercel needs a full-account token (or a dashboard import of this repo). Once
+available: create the `offgrid` project, set `NEXT_PUBLIC_API_URL` +
+`NEXT_PUBLIC_SITE_URL`, deploy, and point the API's `FRONTEND_URL` at the new
+origin. The default `npm run build` already targets Vercel.
+
 ## Notes and intentional decisions
 
 - The opening film is a one-time, home-only, session-scoped experience. It is skippable, audio-free, and marked seen only after a real completion/skip. The source supplied in `public` was an MP4 with an AAC track, not an MP3; the delivered file has no audio track at all and the video element is muted as well.
