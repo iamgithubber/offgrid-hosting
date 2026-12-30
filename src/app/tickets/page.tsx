@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SectionReveals } from "@/components/motion/SectionReveals";
+import { Checkout } from "@/components/tickets/Checkout";
 import { siteConfig } from "@/data/site";
 import {
   getEventArtists,
@@ -10,7 +11,6 @@ import {
   getEventTime,
   getEventVenue,
   isEventAnnounced,
-  isTicketActionable,
   nextEvent,
 } from "@/data/events";
 
@@ -63,7 +63,6 @@ const steps = [
 export default function TicketsPage() {
   const event = nextEvent;
   const announced = isEventAnnounced(event);
-  const actionable = isTicketActionable(event);
   const entry = getEventEntry(event);
   const status = announced ? "SIGNAL LIVE" : "AWAITING SIGNAL";
   const date = getEventDate(event);
@@ -105,9 +104,10 @@ export default function TicketsPage() {
               </h1>
 
               <p data-reveal className="mt-7 max-w-lg text-ash">
-                Edition {event.edition} is not on sale yet. When the next transmission is
-                confirmed, checkout lives here — secure payment, a unique ticket and a
-                confirmation in your inbox. No payment is taken before that moment.
+                Edition {event.edition} entry is live. Choose your entry, pay securely
+                through Razorpay, and a unique ticket arrives in your inbox — one scan at
+                the door. Price and availability are confirmed by the server before any
+                payment.
               </p>
 
               <div
@@ -131,62 +131,13 @@ export default function TicketsPage() {
                   Back to the transmission <span aria-hidden="true">↗</span>
                 </Link>
                 <p className="label text-ash">
-                  No payment is accepted in the unannounced state.
+                  Server-verified payment · Ticket delivered by email.
                 </p>
               </div>
             </div>
 
             <aside className="lg:col-span-5 lg:pt-2" data-reveal data-reveal-delay="0.12">
-              <div className="ticket-pass">
-                <div className="flex items-center justify-between gap-4 border-b border-dashed border-line-strong px-6 py-5">
-                  <span className="label text-bone">OFFGRID NATION</span>
-                  <span className="label text-ash">ED. {event.edition}</span>
-                </div>
-
-                <div className="px-6 py-8">
-                  <p className="label text-ash">Entry</p>
-                  <p className="display mt-3 text-4xl text-bone">
-                    {event.price ?? "TBA"}
-                  </p>
-                  <p className="mt-3 max-w-xs text-sm leading-relaxed text-ash">
-                    The price and entry type will be confirmed only when the edition is
-                    announced.
-                  </p>
-
-                  <dl className="mt-8 border-t border-line">
-                    <div className="flex items-center justify-between gap-4 border-b border-line py-3">
-                      <dt className="label text-ash">Status</dt>
-                      <dd className="label text-bone">{entry}</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 border-b border-line py-3">
-                      <dt className="label text-ash">Delivery</dt>
-                      <dd className="label text-bone">Email</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 border-b border-line py-3">
-                      <dt className="label text-ash">Payment</dt>
-                      <dd className="label text-bone">Razorpay</dd>
-                    </div>
-                  </dl>
-
-                  <button
-                    type="button"
-                    disabled={!actionable}
-                    className="label mt-8 flex min-h-12 w-full items-center justify-center border border-line-strong px-5 text-ash disabled:cursor-not-allowed disabled:opacity-70"
-                  >
-                    {actionable ? "Continue to checkout" : entry}
-                  </button>
-                  <p className="mt-4 text-center text-xs leading-relaxed text-ash">
-                    {actionable
-                      ? "Secure checkout. Your ticket is delivered after payment verification."
-                      : "This page is ready for checkout. It opens only when the edition is confirmed."}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-4">
-                  <span className="label text-ash">ENTRY / ONE SCAN</span>
-                  <span className="label text-ash">001</span>
-                </div>
-              </div>
+              <Checkout />
             </aside>
           </div>
         </div>

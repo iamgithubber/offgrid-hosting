@@ -12,11 +12,12 @@ const apiOrigin = new URL(
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.razorpay.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}${isDev ? " ws: http: https:" : ""}`,
+  `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com${isDev ? " ws: http: https:" : ""}`,
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
